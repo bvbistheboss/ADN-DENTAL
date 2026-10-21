@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import {
   Product,
   QuoteInquiry,
@@ -12,6 +12,10 @@ import {
 } from '../types';
 import { PRODUCTS as INITIAL_PRODUCTS } from '../data/products';
 import { NEWS_ARTICLES as INITIAL_NEWS, COURSES as INITIAL_COURSES, DOWNLOADS as INITIAL_DOWNLOADS } from '../data/content';
+import { INITIAL_BRANDS, INITIAL_CATEGORIES } from '../data/taxonomy';
+
+// Re-export taxonomy defaults
+export { INITIAL_BRANDS, INITIAL_CATEGORIES };
 
 const STORAGE_KEY_PRODUCTS = 'adn_dental_catalog_v5';
 const STORAGE_KEY_INQUIRIES = 'adn_dental_inquiries_v5';
@@ -23,30 +27,6 @@ const STORAGE_KEY_CATEGORIES = 'adn_dental_categories_v5';
 const AUTH_KEY = 'adn_admin_auth_v2';
 const PWD_KEY = 'adn_admin_pwd_v2';
 const DEFAULT_PWD = 'adn2026';
-
-export const INITIAL_BRANDS: BrandItem[] = [
-  { id: 'DGSHAPE', name: 'DGSHAPE by Roland', countryOrNote: 'Japon', description: 'Usinage dentaire 5 axes haute précision' },
-  { id: 'Zubler', name: 'Zubler Dental', countryOrNote: 'Allemagne', description: 'Fours à céramique et systèmes d\'aspiration' },
-  { id: 'Castellini', name: 'Castellini Dental', countryOrNote: 'Italie', description: 'Fauteuils et unités dentaires de prestige' },
-  { id: 'Dental Sterilization', name: 'Dental Sterilization Medical Grade', countryOrNote: 'International', description: 'Stérilisation et autoclaves Classe B' },
-  { id: '3D Dental Systems', name: '3D Dental Systems Pro', countryOrNote: 'Scanners & IA', description: 'Solutions de numérisation 3D intra-orales' },
-  { id: 'ADN Dental Pro', name: 'ADN Dental Pro Algérie', countryOrNote: 'Distribution Officielle', description: 'Équipements et mobilier clinique sélectionnés' },
-  { id: 'Shining 3D', name: 'Shining 3D Dental', countryOrNote: 'Chine / Global', description: 'Scanners de laboratoire et cliniques' },
-  { id: 'Runyes', name: 'Runyes Medical', countryOrNote: 'International', description: 'Stérilisation, capteurs et scelleuses' },
-  { id: 'Eighteeth', name: 'Eighteeth Medical', countryOrNote: 'International', description: 'Imagerie dentaire, photogrammétrie et endo' },
-  { id: 'Aidite', name: 'Aidite Dental Technology', countryOrNote: 'Chine', description: 'Zircone et systèmes CAD/CAM' },
-  { id: 'Upcera', name: 'Upcera Dental', countryOrNote: 'Chine', description: 'Matériaux céramiques de pointe' },
-];
-
-export const INITIAL_CATEGORIES: CategoryItem[] = [
-  { id: 'scanners', label: 'Scanners Intra-Oraux & Photogrammétrie 3D', badge: 'Scanners & Photogrammétrie', description: 'Numérisation haute précision et systèmes métrologiques All-on-X' },
-  { id: 'hygiene', label: 'Stérilisation, Autoclaves & Scelleuses', badge: 'Stérilisation Classe B', description: 'Autoclaves Classe B, thermosoudeuses et bacs ultrasons' },
-  { id: 'units', label: 'Fauteuils Dentaires & Chariots Mobiles', badge: 'Fauteuils & Postes Cliniques', description: 'Unités de soins complètes et chariots chirurgicaux' },
-  { id: 'milling', label: 'Usineuses CAD/CAM Dentaires', badge: 'Usineuses CAD/CAM', description: 'Fraiseuses 5 axes pour zircone, cire, résine et vitrocéramique' },
-  { id: 'furnaces', label: 'Fours à Céramique & Frittage', badge: 'Fours Céramique & Pressée', description: 'Fours de cuisson, pressée et frittage zircone haute température' },
-  { id: 'suction', label: 'Aspiration Clinique & Laboratoire', badge: 'Aspiration Dentaire', description: 'Centrales d\'aspiration chirurgicale et dépoussiéreurs prothétiques' },
-  { id: 'materials', label: 'Matériaux, Consommables & Disques', badge: 'Matériaux Prothétiques', description: 'Disques zircone, blocs vitrocéramique et fraises certifiées' },
-];
 
 // Helper to safely compress images on the client side using an offscreen canvas
 export const compressImageFile = async (
@@ -161,12 +141,17 @@ interface CatalogContextType {
   updateDownload: (id: string, updated: Partial<TechDownload>) => void;
   deleteDownload: (id: string) => void;
 
-  // Storage / Backup
+  // Storage & Backup
   storageStats: { usedKb: number; usedFormatted: string; percentOfQuota: number };
   hasCustomEdits: boolean;
   exportFullBackup: () => string;
   importFullBackup: (jsonString: string) => { success: boolean; message: string };
   exportProductsCodeTypeScript: () => string;
+
+  // Server Synchronization
+  serverStatus: 'online' | 'syncing' | 'offline';
+  serverLastUpdated: string | null;
+  syncWithServer: () => Promise<void>;
 
   // Admin Auth
   isAdminAuthenticated: boolean;
@@ -175,47 +160,39 @@ interface CatalogContextType {
   changeAdminPassword: (newPwd: string) => boolean;
 }
 
-
 const CatalogContext = createContext<CatalogContextType | undefined>(undefined);
 
 export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   // 1. PRODUCTS STATE
   const [products, setProducts] = useState<Product[]>(() => {
     try {
-      // Check current key first, then fallback to previous keys if user had saved edits in v4/v3/v2
       const keysToCheck = [
         STORAGE_KEY_PRODUCTS,
         'adn_dental_catalog_v5',
         'adn_dental_catalog_v4',
         'adn_dental_catalog_v3',
         'adn_dental_catalog_v2',
-        'adn_dental_catalog'
+        'adn_dental_catalog',
       ];
       for (const k of keysToCheck) {
         const saved = localStorage.getItem(k);
         if (saved) {
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            // Merge any newly introduced default products that don't exist yet
             const existingIds = new Set(parsed.map((p: Product) => p.id));
             const missingDefaults = INITIAL_PRODUCTS.filter((p) => !existingIds.has(p.id));
             const merged = missingDefaults.length > 0 ? [...parsed, ...missingDefaults] : parsed;
-            try {
-              localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(merged));
-            } catch {
-              // ignore quota
-            }
             return merged;
           }
         }
       }
     } catch (e) {
-      console.error('Error loading products from storage:', e);
+      console.error('Error loading products from local storage:', e);
     }
     return INITIAL_PRODUCTS;
   });
 
-  // 2. INQUIRIES / LEADS STATE (Seed with a couple sample recent inquiries if empty for demo)
+  // 2. INQUIRIES STATE
   const [inquiries, setInquiries] = useState<QuoteInquiry[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY_INQUIRIES);
@@ -226,36 +203,7 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
     } catch (e) {
       console.error('Error loading inquiries:', e);
     }
-    return [
-      {
-        id: 'inq-101',
-        type: 'quote',
-        name: 'Dr. Mehdi Benali',
-        phone: '0550123456',
-        email: 'dr.benali.dental@gmail.com',
-        wilaya: '16 - Alger (Rouïba)',
-        productOrTopic: 'DWX-53DC 5-Axis Milling Unit',
-        notes: 'Interested in disc changer model and MillBox CAM workstation bundle.',
-        date: '2026-08-20',
-        createdAt: Date.now() - 172800000,
-        status: 'new',
-        adminNotes: 'Requested showroom demo in Rouïba on Saturday morning.',
-      },
-      {
-        id: 'inq-102',
-        type: 'quote',
-        name: 'Laboratoire Amrani Dental',
-        phone: '0661987654',
-        email: 'labo.amrani@outlook.com',
-        wilaya: '31 - Oran',
-        productOrTopic: 'Zubler VARIO PRESS 300.e',
-        notes: 'Price request for ceramic press furnace + vacuum pump combo.',
-        date: '2026-08-22',
-        createdAt: Date.now() - 86400000,
-        status: 'contacted',
-        adminNotes: 'Sent official quotation via WhatsApp PDF on Aug 22.',
-      }
-    ];
+    return [];
   });
 
   // 3. NEWS STATE
@@ -328,7 +276,11 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
     return INITIAL_CATEGORIES;
   });
 
-  // 8. ADMIN AUTH
+  // 8. SERVER STATUS
+  const [serverStatus, setServerStatus] = useState<'online' | 'syncing' | 'offline'>('syncing');
+  const [serverLastUpdated, setServerLastUpdated] = useState<string | null>(null);
+
+  // 9. ADMIN AUTH
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(() => {
     try {
       return sessionStorage.getItem(AUTH_KEY) === 'true';
@@ -349,7 +301,7 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
         }
       }
       const kb = Math.round(totalBytes / 1024);
-      const safeQuotaKb = 5120; // 5MB standard safe limit
+      const safeQuotaKb = 5120;
       const percent = Math.min(100, Math.round((kb / safeQuotaKb) * 100));
       setStorageStats({
         usedKb: kb,
@@ -361,13 +313,13 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   };
 
-  // Sync to LocalStorage
+  // Sync state to LocalStorage for zero-latency instant rendering and offline fallback
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(products));
       calculateStorage();
     } catch (e) {
-      console.error('Failed to save products:', e);
+      console.error('Failed to save products to localStorage:', e);
     }
   }, [products]);
 
@@ -376,7 +328,7 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
       localStorage.setItem(STORAGE_KEY_INQUIRIES, JSON.stringify(inquiries));
       calculateStorage();
     } catch (e) {
-      console.error('Failed to save inquiries:', e);
+      console.error('Failed to save inquiries to localStorage:', e);
     }
   }, [inquiries]);
 
@@ -385,7 +337,7 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
       localStorage.setItem(STORAGE_KEY_NEWS, JSON.stringify(news));
       calculateStorage();
     } catch (e) {
-      console.error('Failed to save news:', e);
+      console.error('Failed to save news to localStorage:', e);
     }
   }, [news]);
 
@@ -394,7 +346,7 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
       localStorage.setItem(STORAGE_KEY_COURSES, JSON.stringify(courses));
       calculateStorage();
     } catch (e) {
-      console.error('Failed to save courses:', e);
+      console.error('Failed to save courses to localStorage:', e);
     }
   }, [courses]);
 
@@ -403,7 +355,7 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
       localStorage.setItem(STORAGE_KEY_DOWNLOADS, JSON.stringify(downloads));
       calculateStorage();
     } catch (e) {
-      console.error('Failed to save downloads:', e);
+      console.error('Failed to save downloads to localStorage:', e);
     }
   }, [downloads]);
 
@@ -412,7 +364,7 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
       localStorage.setItem(STORAGE_KEY_BRANDS, JSON.stringify(brands));
       calculateStorage();
     } catch (e) {
-      console.error('Failed to save brands:', e);
+      console.error('Failed to save brands to localStorage:', e);
     }
   }, [brands]);
 
@@ -421,49 +373,167 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
       localStorage.setItem(STORAGE_KEY_CATEGORIES, JSON.stringify(categories));
       calculateStorage();
     } catch (e) {
-      console.error('Failed to save categories:', e);
+      console.error('Failed to save categories to localStorage:', e);
     }
   }, [categories]);
 
-  // Product Actions
+  // =========================================================================
+  // TWO-WAY LIVE SERVER SYNCHRONIZATION
+  // =========================================================================
+  const syncWithServer = useCallback(async () => {
+    setServerStatus('syncing');
+    try {
+      const res = await fetch('/api/catalog');
+      if (!res.ok) {
+        throw new Error(`Server returned HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      if (!data.success) {
+        throw new Error(data.error || 'Invalid server response');
+      }
+
+      setServerStatus('online');
+      setServerLastUpdated(data.lastUpdated || null);
+
+      // Check if user has added products locally in this browser that are not yet on the server
+      const serverProductIds = new Set((data.products || []).map((p: Product) => p.id));
+      const localOnlyProducts = products.filter((p) => !serverProductIds.has(p.id));
+
+      if (localOnlyProducts.length > 0) {
+        // Automatically publish the locally created products to the server
+        console.log(`[Sync] Found ${localOnlyProducts.length} local products not on server. Uploading...`);
+        const merged = [...localOnlyProducts, ...(data.products || [])];
+        setProducts(merged);
+
+        await fetch('/api/catalog/sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            products: merged,
+            brands: data.brands || brands,
+            categories: data.categories || categories,
+          }),
+        });
+      } else if (Array.isArray(data.products) && data.products.length > 0) {
+        setProducts(data.products);
+      }
+
+      if (Array.isArray(data.brands) && data.brands.length > 0) setBrands(data.brands);
+      if (Array.isArray(data.categories) && data.categories.length > 0) setCategories(data.categories);
+      if (Array.isArray(data.news)) setNews(data.news);
+      if (Array.isArray(data.courses)) setCourses(data.courses);
+      if (Array.isArray(data.downloads)) setDownloads(data.downloads);
+      if (Array.isArray(data.inquiries)) setInquiries(data.inquiries);
+    } catch (err) {
+      console.warn('[Sync] Server sync offline or unreachable:', err);
+      setServerStatus('offline');
+    }
+  }, [products, brands, categories]);
+
+  // Initial sync on mount
+  useEffect(() => {
+    let active = true;
+    syncWithServer().catch(() => {
+      if (active) setServerStatus('offline');
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Background server caller helper
+  const apiCall = async (endpoint: string, options: RequestInit = {}) => {
+    try {
+      const res = await fetch(endpoint, options);
+      if (res.ok) {
+        setServerStatus('online');
+        return await res.json();
+      }
+    } catch (e) {
+      console.warn(`[API] Failed ${options.method || 'GET'} to ${endpoint}:`, e);
+      setServerStatus('offline');
+    }
+    return null;
+  };
+
+  // =========================================================================
+  // PRODUCT ACTIONS (Optimistic + Server Persisted)
+  // =========================================================================
   const getProductById = (id: string): Product | undefined => {
     return products.find((p) => p.id === id);
   };
 
   const addProduct = (product: Product) => {
-    setProducts((prev) => [{ ...product, createdAt: Date.now() }, ...prev]);
+    const fullProduct = { ...product, createdAt: Date.now() };
+    setProducts((prev) => [fullProduct, ...prev]);
+
+    // Save to central server so it is immediately visible to all visitors
+    apiCall('/api/products', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(fullProduct),
+    });
   };
 
   const updateProduct = (id: string, updated: Partial<Product>) => {
     setProducts((prev) =>
       prev.map((p) => (p.id === id ? { ...p, ...updated } : p))
     );
+
+    // Update on central server
+    apiCall(`/api/products/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(updated),
+    });
   };
 
   const deleteProduct = (id: string) => {
     setProducts((prev) => prev.filter((p) => p.id !== id));
+
+    // Delete from central server
+    apiCall(`/api/products/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
   };
 
   const bulkDeleteProducts = (ids: string[]) => {
-    setProducts((prev) => prev.filter((p) => !ids.includes(p.id)));
+    const remaining = products.filter((p) => !ids.includes(p.id));
+    setProducts(remaining);
+
+    apiCall('/api/catalog/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ products: remaining }),
+    });
   };
 
   const bulkUpdateStockStatus = (ids: string[], status: StockStatus) => {
-    setProducts((prev) =>
-      prev.map((p) => (ids.includes(p.id) ? { ...p, stockStatus: status } : p))
-    );
+    const updated = products.map((p) => (ids.includes(p.id) ? { ...p, stockStatus: status } : p));
+    setProducts(updated);
+
+    apiCall('/api/catalog/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ products: updated }),
+    });
   };
 
   const bulkToggleFeatured = (ids: string[], isFeatured: boolean) => {
-    setProducts((prev) =>
-      prev.map((p) => (ids.includes(p.id) ? { ...p, isFeatured } : p))
-    );
+    const updated = products.map((p) => (ids.includes(p.id) ? { ...p, isFeatured } : p));
+    setProducts(updated);
+
+    apiCall('/api/catalog/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ products: updated }),
+    });
   };
 
   const toggleFeatured = (id: string) => {
-    setProducts((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, isFeatured: !p.isFeatured } : p))
-    );
+    const target = products.find((p) => p.id === id);
+    if (!target) return;
+    updateProduct(id, { isFeatured: !target.isFeatured });
   };
 
   const duplicateProduct = (id: string) => {
@@ -474,11 +544,11 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const cloned: Product = {
       ...original,
       id: newId,
-      name: `${original.name} (Copy)`,
+      name: `${original.name} (Copie)`,
       isFeatured: false,
       createdAt: Date.now(),
     };
-    setProducts((prev) => [cloned, ...prev]);
+    addProduct(cloned);
   };
 
   const resetToDefaultCatalog = () => {
@@ -494,6 +564,8 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
     localStorage.removeItem(STORAGE_KEY_DOWNLOADS);
     localStorage.removeItem(STORAGE_KEY_BRANDS);
     localStorage.removeItem(STORAGE_KEY_CATEGORIES);
+
+    apiCall('/api/reset', { method: 'POST' });
   };
 
   const resetToDefaultBrandsAndCategories = () => {
@@ -501,9 +573,17 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setCategories(INITIAL_CATEGORIES);
     localStorage.removeItem(STORAGE_KEY_BRANDS);
     localStorage.removeItem(STORAGE_KEY_CATEGORIES);
+
+    apiCall('/api/catalog/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ brands: INITIAL_BRANDS, categories: INITIAL_CATEGORIES }),
+    });
   };
 
-  // Brands Actions
+  // =========================================================================
+  // BRANDS ACTIONS
+  // =========================================================================
   const addBrand = (brandData: {
     id?: string;
     name: string;
@@ -531,6 +611,13 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
     };
 
     setBrands((prev) => [...prev, newBrand]);
+
+    apiCall('/api/brands', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newBrand),
+    });
+
     return { success: true };
   };
 
@@ -538,12 +625,17 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setBrands((prev) =>
       prev.map((b) => (b.id === id ? { ...b, ...updated } : b))
     );
-    // If brand display name changed, keep product brandLabel synchronized
     if (updated.name) {
       setProducts((prev) =>
         prev.map((p) => (p.brand === id ? { ...p, brandLabel: updated.name! } : p))
       );
     }
+
+    apiCall(`/api/brands/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(updated),
+    });
   };
 
   const removeBrand = (
@@ -575,10 +667,18 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
 
     setBrands((prev) => prev.filter((b) => b.id.toLowerCase() !== id.toLowerCase()));
+
+    const query = replacementBrandId ? `?replacement=${encodeURIComponent(replacementBrandId)}` : '';
+    apiCall(`/api/brands/${encodeURIComponent(id)}${query}`, {
+      method: 'DELETE',
+    });
+
     return { success: true };
   };
 
-  // Categories Actions
+  // =========================================================================
+  // CATEGORIES ACTIONS
+  // =========================================================================
   const addCategory = (categoryData: {
     id?: string;
     label: string;
@@ -612,6 +712,13 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
     };
 
     setCategories((prev) => [...prev, newCategory]);
+
+    apiCall('/api/categories', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newCategory),
+    });
+
     return { success: true };
   };
 
@@ -624,6 +731,12 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
         prev.map((p) => (p.category === id ? { ...p, categoryLabel: updated.label! } : p))
       );
     }
+
+    apiCall(`/api/categories/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(updated),
+    });
   };
 
   const removeCategory = (
@@ -655,10 +768,18 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
 
     setCategories((prev) => prev.filter((c) => c.id.toLowerCase() !== id.toLowerCase()));
+
+    const query = replacementCategoryId ? `?replacement=${encodeURIComponent(replacementCategoryId)}` : '';
+    apiCall(`/api/categories/${encodeURIComponent(id)}${query}`, {
+      method: 'DELETE',
+    });
+
     return { success: true };
   };
 
-  // Inquiry / Lead Actions
+  // =========================================================================
+  // INQUIRIES / LEADS ACTIONS (CRM)
+  // =========================================================================
   const addInquiry = (inquiry: Omit<QuoteInquiry, 'id' | 'createdAt' | 'status'>) => {
     const newInquiry: QuoteInquiry = {
       ...inquiry,
@@ -667,31 +788,57 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
       status: 'new',
     };
     setInquiries((prev) => [newInquiry, ...prev]);
+
+    apiCall('/api/inquiries', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newInquiry),
+    });
   };
 
   const updateInquiryStatus = (id: string, status: InquiryStatus) => {
     setInquiries((prev) =>
       prev.map((inq) => (inq.id === id ? { ...inq, status } : inq))
     );
+
+    apiCall(`/api/inquiries/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status }),
+    });
   };
 
   const updateInquiryNotes = (id: string, adminNotes: string) => {
     setInquiries((prev) =>
       prev.map((inq) => (inq.id === id ? { ...inq, adminNotes } : inq))
     );
+
+    apiCall(`/api/inquiries/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ adminNotes }),
+    });
   };
 
   const deleteInquiry = (id: string) => {
-    setInquiries((prev) => prev.filter((inq) => inq.id !== id));
+    setInquiries((prev) => prev.filter((i) => i.id !== id));
+
+    apiCall(`/api/inquiries/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
   };
 
   const clearAllInquiries = () => {
     setInquiries([]);
-    localStorage.removeItem(STORAGE_KEY_INQUIRIES);
+    apiCall('/api/catalog/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ inquiries: [] }),
+    });
   };
 
   const exportInquiriesCSV = (): string => {
-    const headers = ['ID', 'Date', 'Type', 'Customer Name', 'Phone', 'Email', 'Wilaya', 'Equipment / Topic', 'Status', 'Notes', 'Admin Notes'];
+    const headers = ['ID', 'Date', 'Type', 'Nom', 'Téléphone', 'Email', 'Wilaya', 'Produit / Sujet', 'Statut', 'Notes Client', 'Notes Admin'];
     const rows = inquiries.map((inq) => [
       inq.id,
       inq.date,
@@ -709,55 +856,111 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
     return [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
   };
 
-  // News Actions
+  // =========================================================================
+  // NEWS ACTIONS
+  // =========================================================================
   const addNews = (item: NewsArticle) => {
-    setNews((prev) => [{ ...item, createdAt: Date.now() }, ...prev]);
+    const created = { ...item, createdAt: Date.now() };
+    setNews((prev) => [created, ...prev]);
+    apiCall('/api/catalog/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ news: [created, ...news] }),
+    });
   };
 
   const updateNews = (id: string, updated: Partial<NewsArticle>) => {
-    setNews((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, ...updated } : n))
-    );
+    const updatedNews = news.map((n) => (n.id === id ? { ...n, ...updated } : n));
+    setNews(updatedNews);
+    apiCall('/api/catalog/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ news: updatedNews }),
+    });
   };
 
   const deleteNews = (id: string) => {
-    setNews((prev) => prev.filter((n) => n.id !== id));
+    const filtered = news.filter((n) => n.id !== id);
+    setNews(filtered);
+    apiCall('/api/catalog/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ news: filtered }),
+    });
   };
 
-  // Courses Actions
+  // =========================================================================
+  // COURSES ACTIONS
+  // =========================================================================
   const addCourse = (course: Course) => {
-    setCourses((prev) => [{ ...course, createdAt: Date.now() }, ...prev]);
+    const created = { ...course, createdAt: Date.now() };
+    setCourses((prev) => [created, ...prev]);
+    apiCall('/api/catalog/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ courses: [created, ...courses] }),
+    });
   };
 
   const updateCourse = (id: string, updated: Partial<Course>) => {
-    setCourses((prev) =>
-      prev.map((c) => (c.id === id ? { ...c, ...updated } : c))
-    );
+    const updatedCourses = courses.map((c) => (c.id === id ? { ...c, ...updated } : c));
+    setCourses(updatedCourses);
+    apiCall('/api/catalog/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ courses: updatedCourses }),
+    });
   };
 
   const deleteCourse = (id: string) => {
-    setCourses((prev) => prev.filter((c) => c.id !== id));
+    const filtered = courses.filter((c) => c.id !== id);
+    setCourses(filtered);
+    apiCall('/api/catalog/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ courses: filtered }),
+    });
   };
 
-  // Downloads Actions
+  // =========================================================================
+  // DOWNLOADS ACTIONS
+  // =========================================================================
   const addDownload = (dl: TechDownload) => {
-    setDownloads((prev) => [{ ...dl, createdAt: Date.now() }, ...prev]);
+    const created = { ...dl, createdAt: Date.now() };
+    setDownloads((prev) => [created, ...prev]);
+    apiCall('/api/catalog/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ downloads: [created, ...downloads] }),
+    });
   };
 
   const updateDownload = (id: string, updated: Partial<TechDownload>) => {
-    setDownloads((prev) =>
-      prev.map((d) => (d.id === id ? { ...d, ...updated } : d))
-    );
+    const updatedDl = downloads.map((d) => (d.id === id ? { ...d, ...updated } : d));
+    setDownloads(updatedDl);
+    apiCall('/api/catalog/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ downloads: updatedDl }),
+    });
   };
 
   const deleteDownload = (id: string) => {
-    setDownloads((prev) => prev.filter((d) => d.id !== id));
+    const filtered = downloads.filter((d) => d.id !== id);
+    setDownloads(filtered);
+    apiCall('/api/catalog/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ downloads: filtered }),
+    });
   };
 
-  // Full System Backup Export / Import
+  // =========================================================================
+  // FULL SYSTEM BACKUP EXPORT / IMPORT
+  // =========================================================================
   const exportFullBackup = (): string => {
     const backup: FullSystemBackup = {
-      version: '2.1',
+      version: '3.0',
       exportedAt: new Date().toISOString(),
       products,
       inquiries,
@@ -776,13 +979,16 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
       if (!parsed) return { success: false, message: 'Invalid or empty JSON' };
 
       if (Array.isArray(parsed)) {
-        // Direct product array import
         if (parsed.length > 0 && parsed[0].id && parsed[0].name) {
           setProducts(parsed);
-          return { success: true, message: `Successfully restored ${parsed.length} equipment items.` };
+          apiCall('/api/catalog/sync', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ products: parsed }),
+          });
+          return { success: true, message: `Sauvegarde de ${parsed.length} équipements restaurée et synchronisée sur le serveur central.` };
         }
       } else if (parsed.products && Array.isArray(parsed.products)) {
-        // Full system backup import
         setProducts(parsed.products);
         if (Array.isArray(parsed.inquiries)) setInquiries(parsed.inquiries);
         if (Array.isArray(parsed.news)) setNews(parsed.news);
@@ -790,15 +996,30 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
         if (Array.isArray(parsed.downloads)) setDownloads(parsed.downloads);
         if (Array.isArray(parsed.brands)) setBrands(parsed.brands);
         if (Array.isArray(parsed.categories)) setCategories(parsed.categories);
+
+        apiCall('/api/catalog/sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            products: parsed.products,
+            brands: parsed.brands || brands,
+            categories: parsed.categories || categories,
+            inquiries: parsed.inquiries || inquiries,
+            news: parsed.news || news,
+            courses: parsed.courses || courses,
+            downloads: parsed.downloads || downloads,
+          }),
+        });
+
         return {
           success: true,
-          message: `Full backup restored successfully! (${parsed.products.length} products, ${parsed.brands?.length || brands.length} brands, ${parsed.categories?.length || categories.length} categories).`,
+          message: `Sauvegarde complète restaurée et synchronisée (${parsed.products.length} produits, ${parsed.brands?.length || brands.length} marques, ${parsed.categories?.length || categories.length} catégories).`,
         };
       }
 
-      return { success: false, message: 'Unrecognized backup structure. Please provide a valid ADN Dental JSON export.' };
-    } catch (e) {
-      return { success: false, message: 'JSON syntax error: Unable to parse file.' };
+      return { success: false, message: 'Structure de fichier non reconnue. Veuillez utiliser un fichier d\'export ADN Dental JSON valide.' };
+    } catch {
+      return { success: false, message: 'Erreur syntaxique JSON : Impossible d\'analyser le fichier.' };
     }
   };
 
@@ -887,6 +1108,9 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
         exportFullBackup,
         importFullBackup,
         exportProductsCodeTypeScript,
+        serverStatus,
+        serverLastUpdated,
+        syncWithServer,
         isAdminAuthenticated,
         loginAdmin,
         logoutAdmin,

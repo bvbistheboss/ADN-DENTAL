@@ -29,7 +29,8 @@ import {
   Tag,
   Stethoscope,
   Wrench,
-  BookOpen
+  BookOpen,
+  Globe
 } from 'lucide-react';
 
 const PRESET_IMAGES = [
@@ -459,24 +460,22 @@ export const AdminProductsTab: React.FC = () => {
       <div className="bg-gradient-to-r from-zinc-900 via-zinc-900/95 to-zinc-900 border border-zinc-800 rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-start gap-3.5">
           <div className="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
-            <ShieldCheck className="w-5 h-5" />
+            <Globe className="w-5 h-5" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <span className="text-[10px] font-black uppercase tracking-widest text-emerald-400">
-                Sauvegarde Instantanée Active
+                Synchronisation Serveur Active • Multi-Appareils
               </span>
-              {hasCustomEdits && (
-                <span className="bg-[#FF6600]/20 text-[#FF6600] text-[9px] font-bold px-2 py-0.5 rounded-full border border-[#FF6600]/30">
-                  Modifications locales détectées
-                </span>
-              )}
+              <span className="bg-emerald-500/20 text-emerald-300 text-[9px] font-bold px-2 py-0.5 rounded-full border border-emerald-500/30">
+                Visible par tous les visiteurs du site
+              </span>
             </div>
             <h3 className="text-sm sm:text-base font-bold text-white">
-              Toutes vos modifications sont automatiquement sauvegardées en mémoire locale ({storageStats.usedFormatted})
+              Tous vos ajouts et modifications de produits sont enregistrés sur le serveur central
             </h3>
             <p className="text-xs text-zinc-400 mt-0.5 max-w-2xl">
-              Vous ne perdez rien lors de votre navigation. Pour pérenniser définitivement vos modifications dans le code source du site web pour tous les utilisateurs, exportez en 1 clic le code <code className="text-[#FF6600] font-mono">products.ts</code>.
+              Dès que vous ajoutez ou modifiez un équipement, le catalogue est mis à jour sur le serveur ADN Dental. Vos visiteurs et clients le voient instantanément sur leur téléphone, tablette ou ordinateur.
             </p>
           </div>
         </div>

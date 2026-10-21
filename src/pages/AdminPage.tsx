@@ -39,6 +39,8 @@ export const AdminPage: React.FC = () => {
     isAdminAuthenticated,
     loginAdmin,
     logoutAdmin,
+    serverStatus,
+    syncWithServer,
   } = useCatalog();
 
   const [activeTab, setActiveTab] = useState<AdminTab>('products');
@@ -152,20 +154,37 @@ export const AdminPage: React.FC = () => {
         <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-2xl">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="text-[10px] font-black uppercase tracking-widest text-emerald-400">
-                Portail Connecté • Session Active
+              <span className={`w-2.5 h-2.5 rounded-full ${
+                serverStatus === 'online' ? 'bg-emerald-400 animate-pulse' :
+                serverStatus === 'syncing' ? 'bg-amber-400 animate-spin' : 'bg-red-400'
+              }`} />
+              <span className={`text-[10px] font-black uppercase tracking-widest ${
+                serverStatus === 'online' ? 'text-emerald-400' :
+                serverStatus === 'syncing' ? 'text-amber-400' : 'text-red-400'
+              }`}>
+                {serverStatus === 'online' ? 'Serveur Central Connecté • En direct pour tous les visiteurs' :
+                 serverStatus === 'syncing' ? 'Synchronisation Serveur en cours...' :
+                 'Mode Hors-Ligne (Stockage Navigateur Actif)'}
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black uppercase font-['Space_Grotesk'] text-white">
               Gestion de la Plateforme ADN Dental
             </h1>
             <p className="text-xs text-zinc-400">
-              Contrôle complet du catalogue de vente, devis clients, formations et documents techniques.
+              Contrôle complet du catalogue de vente, devis clients, formations et documents techniques partagés en temps réel.
             </p>
           </div>
 
           <div className="flex items-center gap-2.5 flex-wrap">
+            <button
+              onClick={() => syncWithServer()}
+              title="Synchroniser immédiatement le catalogue avec le serveur central"
+              className="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 px-3.5 py-2.5 rounded-2xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-colors cursor-pointer border border-zinc-700/60"
+            >
+              <span className={`w-2 h-2 rounded-full ${serverStatus === 'online' ? 'bg-emerald-400' : 'bg-amber-400'}`} />
+              <span>{serverStatus === 'syncing' ? 'Sync en cours...' : 'Synchroniser'}</span>
+            </button>
+
             <a
               href="#/"
               target="_blank"
