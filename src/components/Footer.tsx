@@ -34,36 +34,36 @@ export const Footer: React.FC = () => {
             </h4>
             <ul className="space-y-2.5 text-sm">
               <li>
-                <Link to="/catalog?category=milling" className="text-zinc-300 hover:text-[#FF6600] transition-colors flex items-center gap-2">
+                <Link to="/catalog?category=scanners" className="text-zinc-300 hover:text-[#FF6600] transition-colors flex items-center gap-2">
                   <Award className="w-3.5 h-3.5 text-[#FF6600]" />
-                  5-Axis CAD/CAM Milling
+                  3D Intraoral Scanners & AI
                 </Link>
               </li>
               <li>
-                <Link to="/catalog?category=furnaces" className="text-zinc-300 hover:text-[#FF6600] transition-colors flex items-center gap-2">
+                <Link to="/catalog?category=scanners" className="text-zinc-300 hover:text-[#FF6600] transition-colors flex items-center gap-2">
                   <Award className="w-3.5 h-3.5 text-[#FF6600]" />
-                  Ceramic & Pressing Furnaces
+                  Photogrammetry All-on-X
                 </Link>
               </li>
               <li>
-                <Link to="/catalog?category=units" className="text-zinc-300 hover:text-[#FF6600] transition-colors flex items-center gap-2">
+                <Link to="/catalog?category=hygiene" className="text-zinc-300 hover:text-[#FF6600] transition-colors flex items-center gap-2">
                   <Award className="w-3.5 h-3.5 text-[#FF6600]" />
-                  Dental Treatment Units
-                </Link>
-              </li>
-              <li>
-                <Link to="/catalog?category=suction" className="text-zinc-300 hover:text-[#FF6600] transition-colors">
-                  Laboratory Suction Systems
+                  Class B Autoclaves (23L & 5L)
                 </Link>
               </li>
               <li>
                 <Link to="/catalog?category=hygiene" className="text-zinc-300 hover:text-[#FF6600] transition-colors">
-                  Hygiene & Maintenance
+                  SEAL 120 & DRINK Distiller
+                </Link>
+              </li>
+              <li>
+                <Link to="/catalog?category=units" className="text-zinc-300 hover:text-[#FF6600] transition-colors">
+                  All-in-One Mobile Carts
                 </Link>
               </li>
               <li>
                 <Link to="/catalog" className="text-zinc-300 hover:text-[#FF6600] transition-colors">
-                  View All Products
+                  View Full Catalog (10 Products)
                 </Link>
               </li>
             </ul>

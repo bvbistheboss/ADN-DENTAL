@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useCatalog } from '../context/CatalogContext';
 import { AdminProductsTab } from '../components/admin/AdminProductsTab';
+import { AdminBrandsCategoriesTab } from '../components/admin/AdminBrandsCategoriesTab';
 import { AdminInquiriesTab } from '../components/admin/AdminInquiriesTab';
 import { AdminNewsTab } from '../components/admin/AdminNewsTab';
 import { AdminCoursesTab } from '../components/admin/AdminCoursesTab';
@@ -11,6 +12,7 @@ import {
   Unlock,
   ShieldCheck,
   Package,
+  Tag,
   MessageSquare,
   Newspaper,
   GraduationCap,
@@ -23,11 +25,13 @@ import {
   ArrowRight
 } from 'lucide-react';
 
-type AdminTab = 'products' | 'inquiries' | 'news' | 'courses' | 'downloads';
+type AdminTab = 'products' | 'brands_categories' | 'inquiries' | 'news' | 'courses' | 'downloads';
 
 export const AdminPage: React.FC = () => {
   const {
     products,
+    brands,
+    categories,
     inquiries,
     news,
     courses,
@@ -177,7 +181,7 @@ export const AdminPage: React.FC = () => {
               className="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 px-4 py-2.5 rounded-2xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-colors cursor-pointer"
             >
               <Settings className="w-3.5 h-3.5 text-[#FF6600]" />
-              <span>Sauvegardes & MDP</span>
+              <span>Sauvegardes & Code</span>
             </button>
 
             <button
@@ -198,6 +202,12 @@ export const AdminPage: React.FC = () => {
               label: 'Équipements & Vente',
               icon: Package,
               count: products.length,
+            },
+            {
+              id: 'brands_categories' as AdminTab,
+              label: 'Marques & Catégories',
+              icon: Tag,
+              count: brands.length + categories.length,
             },
             {
               id: 'inquiries' as AdminTab,
@@ -260,6 +270,7 @@ export const AdminPage: React.FC = () => {
         {/* Tab Content Display */}
         <div>
           {activeTab === 'products' && <AdminProductsTab />}
+          {activeTab === 'brands_categories' && <AdminBrandsCategoriesTab />}
           {activeTab === 'inquiries' && <AdminInquiriesTab />}
           {activeTab === 'news' && <AdminNewsTab />}
           {activeTab === 'courses' && <AdminCoursesTab />}

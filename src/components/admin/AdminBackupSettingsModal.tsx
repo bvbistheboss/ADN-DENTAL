@@ -29,6 +29,7 @@ export const AdminBackupSettingsModal: React.FC<AdminBackupSettingsModalProps> =
     importFullBackup,
     resetToDefaultCatalog,
     changeAdminPassword,
+    exportProductsCodeTypeScript,
   } = useCatalog();
 
   const [activeSubTab, setActiveSubTab] = useState<'backup' | 'password' | 'reset'>('backup');
@@ -87,6 +88,29 @@ export const AdminBackupSettingsModal: React.FC<AdminBackupSettingsModalProps> =
     } else {
       alert(`Erreur d'import : ${res.message}`);
     }
+  };
+
+  const handleCopyCode = () => {
+    try {
+      const code = exportProductsCodeTypeScript();
+      navigator.clipboard.writeText(code);
+      showToast('Code complet products.ts copié dans le presse-papier !');
+    } catch {
+      alert('Impossible de copier automatiquement.');
+    }
+  };
+
+  const handleDownloadTSFile = () => {
+    const code = exportProductsCodeTypeScript();
+    const blob = new Blob([code], { type: 'text/typescript' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'products.ts';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showToast('Fichier "products.ts" téléchargé !');
   };
 
   const handlePasswordChange = (e: React.FormEvent) => {
@@ -276,9 +300,43 @@ export const AdminBackupSettingsModal: React.FC<AdminBackupSettingsModalProps> =
               <div className="flex justify-end">
                 <button
                   onClick={handlePasteImport}
-                  className="bg-zinc-800 hover:bg-zinc-700 text-white px-4 py-2 rounded-xl text-xs font-bold uppercase"
+                  className="bg-zinc-800 hover:bg-zinc-700 text-white px-4 py-2 rounded-xl text-xs font-bold uppercase cursor-pointer"
                 >
                   Restaurer depuis le texte
+                </button>
+              </div>
+            </div>
+
+            {/* Permanent Code Export (products.ts) */}
+            <div className="bg-black/60 border border-zinc-800 rounded-2xl p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <h4 className="text-xs font-black uppercase text-white flex items-center gap-1.5">
+                  <FileCode2 className="w-4 h-4 text-[#FF6600]" />
+                  <span>Pérennité du Code Source (products.ts)</span>
+                </h4>
+                <span className="bg-[#FF6600]/20 text-[#FF6600] text-[9px] font-bold px-2 py-0.5 rounded-full">
+                  Idéal Développeur & Mises à Jour
+                </span>
+              </div>
+              <p className="text-[11px] text-zinc-400 leading-relaxed">
+                « Vais-je perdre mes modifications si je mets à jour le site web ? » : Vos modifications sont stockées dans ce navigateur. Pour qu'elles soient gravées dans le code source du projet pour tous les visiteurs du monde entier et lors des futurs déploiements, exportez le code TypeScript du catalogue :
+              </p>
+              <div className="flex flex-wrap gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={handleCopyCode}
+                  className="bg-[#FF6600] hover:bg-[#ff771c] text-white px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer"
+                >
+                  <FileCode2 className="w-3.5 h-3.5" />
+                  <span>Copier le Code products.ts</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownloadTSFile}
+                  className="bg-zinc-800 hover:bg-zinc-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Télécharger products.ts</span>
                 </button>
               </div>
             </div>

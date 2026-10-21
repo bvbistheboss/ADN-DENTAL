@@ -1,350 +1,364 @@
 import { Product } from '../types';
 
-export const PRODUCTS: Product[] = [
+export const INITIAL_PRODUCTS: Product[] = [
   {
-    id: 'dwx-53dc',
-    name: 'DWX-53DC',
-    brand: 'DGSHAPE',
-    brandLabel: 'DGSHAPE by Roland',
-    category: 'milling',
-    categoryLabel: '5-Axis Dry Milling',
-    tagline: 'The world\'s best-selling 5-axis dry dental mill with 6-disc changer.',
-    description: 'Engineered for 24-hour unattended productivity with an automated 6-slot disc changer and 15-station tool changer.',
-    fullOverview: 'The DWX-53DC features a 6-slot Automatic Disc Changer and a 15-station Automatic Tool Changer for seamless, overnight operation. Its improved spindle and rigid frame ensure the highest precision for zirconia, wax, PMMA, and composite restorations.',
-    image: 'https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=1200&q=80',
+    id: 'autoclave-23l-lcd',
+    name: 'Autoclave 23 L LCD',
+    brand: 'Dental Sterilization',
+    brandLabel: 'Medical Grade Sterilization',
+    category: 'hygiene',
+    categoryLabel: 'Stérilisation & Autoclaves Classe B',
+    tagline: 'Autoclave dentaire et médical Classe B 23 Litres avec écran LCD couleur et traçabilité avancée.',
+    description: 'Stérilisateur autoclave 23L à pré-vide fractionné conforme à la norme européenne EN 13060, équipé d\'un écran LCD interactif et traçabilité USB.',
+    fullOverview: 'L\'Autoclave 23 L LCD est un stérilisateur à vapeur d\'eau sous pression de Classe B conçu pour les cabinets dentaires, cliniques et laboratoires exigeants. Grâce à sa pompe à vide fractionné à 3 temps, il garantit la pénétration totale de la vapeur dans tous les instruments massifs, creux (types A et B) et textiles emballés. Son écran LCD haute lisibilité permet de suivre en temps réel la courbe de température, la pression et les étapes du cycle, avec enregistrement numérique automatique sur clé USB.',
+    image: 'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=1200&q=80',
     gallery: [
-      'https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&q=80'
-    ],
-    specs: [
-      { label: 'Axis Control', value: '5-Axis Simultaneous' },
-      { label: 'Disc Changer', value: '6 Slots (Automatic)' },
-      { label: 'Tool Changer', value: '15 Stations (ATC)' },
-      { label: 'Spindle Speed', value: '30,000 RPM' },
-      { label: 'Air Pressure', value: '0.2 to 0.3 MPa' },
-      { label: 'Compatible Materials', value: 'Zirconia, Wax, PMMA, Composite' }
-    ],
-    features: [
-      'Automated 6-slot disc changer with RFID identification',
-      'Built-in webcam for real-time remote monitoring via VPanel',
-      'Automatic pressure control for stable air supply',
-      'Robust frame designed to minimize vibration and enhance surface finish',
-      'Ionizer included to eliminate static dust during PMMA milling'
-    ],
-    isFeatured: true
-  },
-  {
-    id: 'dwx-52d-plus',
-    name: 'DWX-52D Plus',
-    brand: 'DGSHAPE',
-    brandLabel: 'DGSHAPE by Roland',
-    category: 'milling',
-    categoryLabel: '5-Axis Dry Milling',
-    tagline: 'Industry-standard reliability and precision for dental laboratories.',
-    description: 'Unmatched reliability and precision for dry milling. The go-to solution for dental labs worldwide.',
-    fullOverview: 'The DWX-52D Plus builds upon the success of industry-standard 5-axis technology. Equipped with a snap-in C-clamp system, intelligent tool management, and dust-resistant internal architecture, it handles crowns, bridges, and full arches with effortless accuracy.',
-    image: 'https://images.unsplash.com/photo-1581092335397-9583fe92d232?auto=format&fit=crop&w=1200&q=80',
-    gallery: [
-      'https://images.unsplash.com/photo-1581092335397-9583fe92d232?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1200&q=80'
-    ],
-    specs: [
-      { label: 'Axis Control', value: '5-Axis Simultaneous' },
-      { label: 'Disc Adapter', value: 'Snap-in C-Clamp Included' },
-      { label: 'Tool Changer', value: '15 Stations' },
-      { label: 'Spindle Speed', value: '30,000 RPM' },
-      { label: 'Repeatability', value: '± 0.005 mm' }
-    ],
-    features: [
-      'Snap-in disc adapter for fast, repeatable disc clamping',
-      '15-station automatic tool changer with tool life tracking',
-      'Internal clean room design prevents dust from entering spindle area',
-      'Supports open architecture 98.5mm discs'
-    ],
-    isFeatured: true
-  },
-  {
-    id: 'dwx-42w',
-    name: 'DWX-42W',
-    brand: 'DGSHAPE',
-    brandLabel: 'DGSHAPE by Roland',
-    category: 'milling',
-    categoryLabel: 'Wet Milling',
-    tagline: 'High-speed wet milling for glass ceramics and composite resins.',
-    description: 'Engineered for rapid, high-precision wet milling of ceramic blocks and hybrid resins. Ideal for same-day in-lab restorations.',
-    fullOverview: 'The DWX-42W is DGSHAPE\'s flagship standalone wet mill. Featuring a high-torque DGSHAPE spindle, 6-station automatic tool changer, and LAN connection capabilities, it delivers smooth margins and fast turnaround for glass-ceramic veneers, inlays, onlays, and single crowns.',
-    image: 'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=80',
-    gallery: [
+      'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1581092580497-e0d23cbdf1dc?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=80'
     ],
     specs: [
-      { label: 'Milling Mode', value: 'Wet Milling' },
-      { label: 'Axis Control', value: '4-Axis Simultaneous' },
-      { label: 'Spindle Speed', value: '60,000 RPM' },
-      { label: 'ATC', value: '6-Station Automatic' },
-      { label: 'Materials', value: 'Glass Ceramics, Composite Resin' }
+      { label: 'Capacité de Chambre', value: '23 Litres (Acier Inoxydable 304 Médical)' },
+      { label: 'Classification', value: 'Classe B (Norme EN 13060 / CE)' },
+      { label: 'Interface & Affichage', value: 'Écran LCD Graphique Rétroéclairé' },
+      { label: 'Système de Vide', value: 'Pré-vide fractionné à 3 temps (-0.85 bar)' },
+      { label: 'Températures de Cycle', value: '121°C et 134°C (Rapide / Universel / Prion)' },
+      { label: 'Traçabilité des Données', value: 'Port USB & Imprimante thermique intégrée' },
+      { label: 'Réservoirs', value: 'Double réservoir indépendant (Eau Propre / Eau Usée)' },
+      { label: 'Dimensions Chambre', value: 'Ø 247 mm × Profondeur 450 mm' },
+      { label: 'Puissance & Tension', value: '1800W - 220V / 50Hz' }
     ],
     features: [
-      '60,000 RPM high-speed spindle developed exclusively by DGSHAPE',
-      'Multi-pin clamp holds up to 6 block materials simultaneously',
-      'Integrated coolant tank and pump with level sensor',
-      'VPanel operation for automatic calibration and tool management'
+      'Conforme aux normes strictes de stérilisation médicale et dentaire EN 13060 Classe B',
+      'Écran LCD couleur avec affichage en temps réel des graphiques Pression/Température',
+      'Cycles de tests intégrés : Test Bowie & Dick, Test Helix et Test de Vide (Vacuum Test)',
+      'Verrouillage de porte sécurisé électromécanique et double capteur de pression',
+      'Fourni avec 3 plateaux inox renforcés, support réversible et pince d\'extraction',
+      'Générateur de vapeur instantané haute performance pour des cycles plus rapides',
+      'Traçabilité complète des cycles exportable sur clé USB pour conformité médico-légale'
     ],
+    brochureUrl: 'https://drive.google.com/drive/folders/1l223OGYE_rDqMpTHpbYpB0n2FbPwH1vU?usp=drive_link',
+    stockStatus: 'in_stock',
+    warranty: '2 Ans Pièces & Main d\'œuvre',
     isFeatured: true
   },
   {
-    id: 'dwx-52dci',
-    name: 'DWX-52DCi',
-    brand: 'DGSHAPE',
-    brandLabel: 'DGSHAPE by Roland',
-    category: 'milling',
-    categoryLabel: 'Smart 5-Axis Milling',
-    tagline: 'Smart 5-axis mill with automatic disc changer and performance analytics.',
-    description: 'Combines automated 6-disc changing with DWINDEX performance tracking software for ultimate laboratory efficiency.',
-    fullOverview: 'The DWX-52DCi empowers dental labs with intelligent disc management and DWINDEX performance tracking. Seamlessly switch between material discs and monitor material usage, tool wear, and machine status from anywhere.',
-    image: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1200&q=80',
-    specs: [
-      { label: 'Axis Control', value: '5-Axis Simultaneous' },
-      { label: 'Disc Changer', value: '6-Slot Automatic' },
-      { label: 'Tool Changer', value: '15 Stations' },
-      { label: 'Software', value: 'VPanel & DWINDEX Cloud' }
-    ],
-    features: [
-      'DWINDEX data visualization software included',
-      'Automatic Disc Changer holds up to 6 different materials/shades',
-      'Automatic air pressure regulation',
-      'User-replaceable spindle with fast replacement procedure'
-    ]
-  },
-  {
-    id: 'vario-press-300e',
-    name: 'VARIO PRESS 300.e',
-    brand: 'Zubler',
-    brandLabel: 'Zubler Dental Equipment',
-    category: 'furnaces',
-    categoryLabel: 'Pressing & Firing Furnace',
-    tagline: 'Patented ADVANCED PRESS technology for flawless ceramic pressings.',
-    description: 'The premier ceramic pressing furnace featuring Zubler\'s patented thermal sensing and press drive mechanism.',
-    fullOverview: 'Made in Germany, the VARIO PRESS 300.e features patented ADVANCED PRESS technology. By calculating real-time temperature gradients throughout the ring, it avoids reaction layers and guarantees flawless pressing results for lithium disilicate and pressable ceramics.',
-    image: 'https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=1200&q=80',
-    gallery: [
-      'https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=1200&q=80'
-    ],
-    specs: [
-      { label: 'Muffle Design', value: 'Zubler Quartz Spiral Muffle' },
-      { label: 'Press Drive', value: 'Stepper Motor Press Servo' },
-      { label: 'Display', value: '7-Inch Touchscreen LCD' },
-      { label: 'Programs', value: '500 Customizable Programs' },
-      { label: 'Power Supply', value: '230V / 50-60Hz (1500W)' }
-    ],
-    features: [
-      'ADVANCED PRESS system eliminates investment surface reaction layers',
-      'High-precision stepper motor drive for controlled ceramic flow',
-      'USB port for program backup, restoration, and software updates',
-      'PFC (Power Fail Control) memory recovery after temporary blackout'
-    ],
-    isFeatured: true
-  },
-  {
-    id: 'v60-iplus',
-    name: 'V60 i-Plus',
-    brand: 'Zubler',
-    brandLabel: 'Zubler Dental Equipment',
-    category: 'furnaces',
-    categoryLabel: 'Ceramic Firing Furnace',
-    tagline: 'High-performance ceramic furnace with smart touchscreen control.',
-    description: 'Intuitive ceramic firing furnace engineered for absolute thermal uniformity and repeatable aesthetics.',
-    fullOverview: 'The Zubler V60 i-Plus represents top-tier German furnace manufacturing. Equipped with an industrial touchscreen interface and high-efficiency heating coils, it produces smooth, consistent porcelain firing across all major dental ceramic brands.',
+    id: 'seal-120',
+    name: 'SEAL 120',
+    brand: 'Sterilization Systems',
+    brandLabel: 'Medical Grade Sealing',
+    category: 'hygiene',
+    categoryLabel: 'Scelleuses & Emballage Médical',
+    tagline: 'Thermosoudeuse rotative et scelleuse médicale de précision avec régulation thermique constante.',
+    description: 'Scelleuse thermique haute performance pour la fermeture hermétique des gaines et sachets de stérilisation selon la norme DIN 58953-7.',
+    fullOverview: 'La scelleuse thermique SEAL 120 garantit un scellage médical irréprochable d\'une largeur de 12 mm pour tous vos rouleaux et sachets de stérilisation. Dotée d\'un système de chauffe instantané avec contrôle électronique précis de la température, d\'un porte-rouleau ergonomique et d\'un couteau bilatéral affûté intégré, elle sécurise vos instruments avant passage en autoclave en évitant toute contamination post-stérilisation.',
     image: 'https://images.unsplash.com/photo-1581092580497-e0d23cbdf1dc?auto=format&fit=crop&w=1200&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1581092580497-e0d23cbdf1dc?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=1200&q=80'
+    ],
     specs: [
-      { label: 'Max Temperature', value: '1200 °C' },
-      { label: 'Display', value: 'Full Color Touchscreen' },
-      { label: 'Vacuum Control', value: 'Smart Proportional Valve' },
-      { label: 'USB Interface', value: 'Yes (Program Transfer)' }
+      { label: 'Largeur de Soudure', value: '12 mm (Scellage continu ultra-hermétique)' },
+      { label: 'Longueur de Scellage Max', value: '300 mm' },
+      { label: 'Contrôle Température', value: 'Régulateur électronique de température constante' },
+      { label: 'Système de Découpe', value: 'Couteau à double tranchant intégré' },
+      { label: 'Porte-Rouleaux', value: 'Support double rouleaux ergonomique intégré' },
+      { label: 'Puissance & Alimentation', value: '500 W - 220V / 50Hz' }
     ],
     features: [
-      'Homogeneous temperature field in firing chamber',
-      'Customizable firing curves for all ceramic types',
-      'Low energy consumption with advanced thermal insulation',
-      'Ergonomic motorized firing tray lift'
+      'Scellage haute résistance conforme aux exigences hospitalières DIN 58953-7',
+      'Barre de chauffe avec revêtement anti-adhérent pour une longévité maximale',
+      'Signaux sonores et visuels d\'indication de fin de scellage',
+      'Découpe facile et nette dans les deux sens grâce à la lame coulissante guidée',
+      'Châssis compact et robuste facile à désinfecter sur la paillasse de stérilisation'
     ],
+    brochureUrl: 'https://drive.google.com/drive/folders/1esULKaefQAr92xboxKEdaKJBr41R8yGb?usp=drive_link',
+    stockStatus: 'in_stock',
+    warranty: '2 Ans Garantie Constructeur',
     isFeatured: true
   },
   {
-    id: 'vario-200zr',
-    name: 'VARIO 200ZR',
-    brand: 'Zubler',
-    brandLabel: 'Zubler Dental Equipment',
-    category: 'furnaces',
-    categoryLabel: 'Zirconia Firing Furnace',
-    tagline: 'Specialized firing furnace engineered for zirconia ceramics.',
-    description: 'Designed specifically for the thermal requirements of high-translucency zirconia, glazes, and stain firings.',
-    fullOverview: 'The VARIO 200ZR provides precise temperature ramps and cooling curves tailored for modern multi-layered zirconia restorations. Avoid thermal stress micro-cracks with Zubler\'s gentle cooling technology.',
-    image: 'https://images.unsplash.com/photo-1581092334651-ddf26d9a09d0?auto=format&fit=crop&w=1200&q=80',
+    id: 'drink',
+    name: 'DRINK',
+    brand: 'Pure Water Tech',
+    brandLabel: 'Water Distillation Systems',
+    category: 'hygiene',
+    categoryLabel: 'Distillateurs d\'Eau Pure',
+    tagline: 'Distillateur d\'eau automatique 4L pour la protection absolue des autoclaves et pièces à main.',
+    description: 'Système de distillation d\'eau haute pureté éliminant 99.9% des minéraux, calcaire et impuretés pour alimenter vos autoclaves.',
+    fullOverview: 'Le distillateur d\'eau DRINK produit de l\'eau distillée de haute qualité directement au cabinet dentaire, éliminant le calcaire, les sels minéraux, le chlore et les impuretés organiques. Il prolonge considérablement la durée de vie des chambres d\'autoclaves, des générateurs de vapeur et des circuits internes des turbines. Arrêt automatique en fin de cycle et carafe de collecte ergonomique incluse.',
+    image: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=1200&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=1200&q=80'
+    ],
     specs: [
-      { label: 'Firing Chamber', value: 'Zirconia Optimized' },
-      { label: 'Cooling Mode', value: 'Controlled Linear Cooling' },
-      { label: 'Programs', value: '200 Preset Programs' }
+      { label: 'Capacité Cuve', value: '4 Litres' },
+      { label: 'Débit de Production', value: '1 Litre par heure' },
+      { label: 'Matériau Cuve', value: 'Acier Inoxydable 304 sans soudure' },
+      { label: 'Sécurité Thermique', value: 'Coupure automatique à 160°C anti-chauffe à sec' },
+      { label: 'Filtration Sortie', value: 'Buse avec filtre à charbon actif médical' },
+      { label: 'Puissance', value: '750 W - 220V' }
     ],
     features: [
-      'Linear controlled cooling protocol prevents zirconia chipping',
-      'Zubler spiral heating muffle for uniform heat dispersion',
-      'Intuitive navigation menu'
-    ]
+      'Pureté d\'eau optimale pour éviter l\'entartrage des autoclaves et instruments',
+      'Fonctionnement entièrement automatique avec arrêt dès cuve vide',
+      'Nettoyage facile de la cuve en acier inoxydable poli',
+      'Fourni avec carafe de collecte en polycarbonate renforcé et sachet de nettoyant',
+      'Silencieux et compact, idéal pour le laboratoire ou la salle de stérilisation'
+    ],
+    brochureUrl: 'https://drive.google.com/drive/folders/1FxvZpwnXyUB41ZVrA6Rs7MHjvjM6REOp?usp=drive_link',
+    stockStatus: 'in_stock',
+    warranty: '1 An Garantie Constructeur',
+    isFeatured: false
   },
   {
-    id: 'z1-eco',
-    name: 'Z1 ECO',
-    brand: 'Zubler',
-    brandLabel: 'Zubler Dental Equipment',
-    category: 'suction',
-    categoryLabel: 'Lab Dust Extraction',
-    tagline: 'Quiet, powerful, single-station laboratory suction unit.',
-    description: 'Brushless motor extraction system providing clean air and whisper-quiet operation in dental labs.',
-    fullOverview: 'The Z1 ECO by Zubler is an ultra-quiet single-workstation dust collector with a brushless motor guaranteed for long maintenance-free service. Integrated HEPA filtration removes dangerous ceramic and alloy particles.',
-    image: 'https://images.unsplash.com/photo-1581092162384-8987c1d64718?auto=format&fit=crop&w=1200&q=80',
+    id: 'autoclave-5l',
+    name: '5L Autoclave',
+    brand: 'Fast Sterilizer',
+    brandLabel: 'Compact Rapid Sterilization',
+    category: 'hygiene',
+    categoryLabel: 'Autoclaves Compacts Rapides',
+    tagline: 'Stérilisateur autoclave compact rapide 5L Classe B pour pièces à main, turbines et instruments urgents.',
+    description: 'Autoclave ultra-rapide à encombrement réduit conçu pour la stérilisation express en quelques minutes au fauteuil.',
+    fullOverview: 'Le 5L Autoclave est la solution idéale pour les cabinets dentaires à rotation rapide nécessitant une stérilisation immédiate entre deux patients. Conforme à la norme Classe B avec pompe à pré-vide fractionné et séchage complet, il traite les turbines, contre-angles, fraises et kits chirurgicaux d\'urgence en cycles courts tout en préservant l\'intégrité des composants mécaniques délicats.',
+    image: 'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=1200&q=80'
+    ],
     specs: [
-      { label: 'Motor Type', value: 'Brushless (Long Life)' },
-      { label: 'Suction Power', value: '15 - 35 l/sec Adjustable' },
-      { label: 'Noise Level', value: '44 - 54 dB(A)' },
-      { label: 'Filter Class', value: 'HEPA H14 Filter' }
+      { label: 'Capacité de Chambre', value: '5 Litres (Spécial instruments rotatifs)' },
+      { label: 'Classification', value: 'Classe B Rapide (Norme EN 13060)' },
+      { label: 'Durée Cycle Express', value: '8 à 15 minutes seulement' },
+      { label: 'Température de Travail', value: '134°C / 121°C' },
+      { label: 'Affichage', value: 'Écran tactile LED numérique interactif' },
+      { label: 'Dimensions', value: 'Ultra-compact pour paillasse de cabinet' }
     ],
     features: [
-      'Whisper-quiet acoustic sound dampening',
-      'Stepless motor speed regulation',
-      'Automatic start-stop synchronization with handpieces',
-      'Tool-free filter bag replacement'
-    ]
+      'Gain de temps spectaculaire pour la rotation des turbines et contre-angles',
+      'Cycle Classe B complet avec pré-vide et séchage sous vide poussé',
+      'Consommation d\'eau et d\'électricité très réduite par rapport aux gros volumes',
+      'Programmes pré-définis pour instruments emballés et non-emballés',
+      'Capteurs de sécurité électroniques et fermeture de porte motorisée'
+    ],
+    brochureUrl: 'https://drive.google.com/drive/folders/1ZrsQMtbUmPGl2r7WqWDXFiE9Ay3jaqD0?usp=drive_link',
+    stockStatus: 'in_stock',
+    warranty: '2 Ans Pièces & Main d\'œuvre',
+    isFeatured: true
   },
   {
-    id: 'z1-cam',
-    name: 'Z1 CAM',
-    brand: 'Zubler',
-    brandLabel: 'Zubler Dental Equipment',
-    category: 'suction',
-    categoryLabel: 'CAD/CAM Milling Suction',
-    tagline: 'Dedicated heavy-duty suction system for CAD/CAM milling machines.',
-    description: 'Designed for continuous air extraction during intense milling of zirconia, PMMA, wax, and metal.',
-    fullOverview: 'Engineered specifically to pair with dental milling machines (such as DGSHAPE DWX series), the Z1 CAM features continuous 24/7 duty cycle capability, automatic signal communication with mills, and heavy-duty particle separation.',
-    image: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1200&q=80',
+    id: 'clean-02',
+    name: 'Clean 02',
+    brand: 'Rotary Care',
+    brandLabel: 'Automated Handpiece Care',
+    category: 'hygiene',
+    categoryLabel: 'Nettoyage & Entretien Rotatif',
+    tagline: 'Appareil automatique de purge, nettoyage et lubrification pour instruments rotatifs et turbines.',
+    description: 'Système de maintenance automatisé pour 3 instruments simultanés garantissant une lubrification homogène et sans excès.',
+    fullOverview: 'L\'automate Clean 02 assure un nettoyage et un huilage automatisés parfaits de vos turbines, pièces à main et contre-angles avant leur passage en autoclave. En éliminant les impuretés internes et en injectant le dosage exact d\'huile sous pression d\'air filtré, Clean 02 réduit drastiquement l\'usure mécanique des roulements et prolonge la durée de vie de vos instruments rotatifs.',
+    image: 'https://images.unsplash.com/photo-1581594693702-fbdc51b2763b?auto=format&fit=crop&w=1200&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1581594693702-fbdc51b2763b?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=1200&q=80'
+    ],
     specs: [
-      { label: 'Application', value: 'CAM Machine Extraction' },
-      { label: 'Interface', value: '24V / Relais Signal Sync' },
-      { label: 'Motor', value: 'Industrial Brushless Turbine' },
-      { label: 'Filter Volume', value: '7.5 Liters' }
+      { label: 'Capacité de Traitement', value: '3 instruments simultanés' },
+      { label: 'Durée du Cycle', value: '35 à 60 secondes par cycle' },
+      { label: 'Modes de Lubrification', value: 'Mode Court / Mode Standard / Mode Long' },
+      { label: 'Filtration Brouillard', value: 'Filtre éponge d\'absorption des vapeurs d\'huile' },
+      { label: 'Pression d\'Air Requise', value: '0.35 - 0.60 MPa' },
+      { label: 'Adaptateurs', value: 'Compatibles toutes marques (Midwest, Borden, etc.)' }
     ],
     features: [
-      'Direct signal interface with DGSHAPE milling machines',
-      'Continuous operation brushless motor design',
-      'HEPA filter traps 99.97% of fine milling dust',
-      'Compact footprint under table or in cabinet'
-    ]
+      'Lubrification et purge uniforme garantissant la protection des roulements céramique',
+      'Rotation automatique des têtes pendant le cycle de nettoyage',
+      'Porte transparente avec verrouillage et joint d\'étanchéité anti-projections',
+      'Indicateur visuel de niveau de réservoir d\'huile',
+      'Évite le sur-graissage manuel et maintient la propreté de l\'autoclave'
+    ],
+    brochureUrl: 'https://drive.google.com/drive/folders/1PiPKSFIiUIUDpHmHrYVdi8lyMa-CzJSi?usp=drive_link',
+    stockStatus: 'in_stock',
+    warranty: '1 An Garantie Constructeur',
+    isFeatured: false
   },
   {
-    id: 'skema-6',
-    name: 'Castellini Skema 6',
-    brand: 'Castellini',
-    brandLabel: 'Castellini Italy',
+    id: 'all-in-one-cart',
+    name: 'All in One Cart',
+    brand: 'Dental Station Pro',
+    brandLabel: 'Mobile Clinical Ergonomics',
     category: 'units',
-    categoryLabel: 'Dental Treatment Unit',
-    tagline: 'High-end Italian dental unit with 7" Full Touch HD display and advanced clinical ergonomics.',
-    description: 'The pinnacle of Italian dental engineering. Incorporating a 7" Full Touch multimedia console, automated hygiene systems, and ultra-smooth Soft Motion patient chair.',
-    fullOverview: 'Designed and manufactured in Imola, Italy, the Castellini Skema 6 represents the gold standard in dental units. Featuring independent instrument control, integrated endodontic/implantology software with apex locator, FLUIDS hygiene circuit, and Venus Plus L LED operating light, it delivers unmatched comfort and precision to dentists across Algeria.',
+    categoryLabel: 'Chariots & Postes Mobiles Numériques',
+    tagline: 'Poste mobile ergonomique tout-en-un pour scanner intra-oral, écran tactile et unité informatique.',
+    description: 'Chariot clinique mobile tout-en-un avec bras articulé d\'écran, support scanner magnétique et roulettes silencieuses à frein.',
+    fullOverview: 'Le All In One Cart transforme votre scanner intra-oral en un poste de travail mobile ultra-élégant et facilement déplaçable entre plusieurs cabinets et fauteuils dentaires. Il intègre un bras articulé pour écran tactile orientable, un support sécurisé pour pièce à main scanner, un compartiment ventilé pour l\'unité centrale/batterie et un système de passe-câbles invisible pour une hygiène irréprochable.',
+    image: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1200&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=80'
+    ],
+    specs: [
+      { label: 'Structure & Finition', value: 'Aluminium médical et acier thermo-laqué anti-bactérien' },
+      { label: 'Support Moniteur', value: 'Bras articulé VESA réglable en hauteur et inclinaison 360°' },
+      { label: 'Mobilité', value: '4 roulettes doubles médicales à bandage silencieux avec freins' },
+      { label: 'Support Scanner', value: 'Support magnétique universel pour pièce à main' },
+      { label: 'Connectique & Câblage', value: 'Passage interne des câbles et multiprise intégrée' },
+      { label: 'Rangement', value: 'Tablette supérieure + tiroir sécurisé pour accessoires' }
+    ],
+    features: [
+      'Déplacement fluide d\'un cabinet à l\'autre pour optimiser l\'utilisation du scanner',
+      'Positionnement parfait de l\'écran pour une démonstration directe au patient',
+      'Conception ergonomique réduisant l\'encombrement au sol',
+      'Surfaces lisses résistantes aux agents désinfectants hospitaliers',
+      'Base lestée avec centre de gravité bas pour une stabilité anti-basculement absolue'
+    ],
+    brochureUrl: 'https://drive.google.com/drive/folders/1zFUPWBVMFodpGU-fI84ZReVEfn30t9r-?usp=drive_link',
+    stockStatus: 'in_stock',
+    warranty: '2 Ans Garantie Constructeur',
+    isFeatured: true
+  },
+  {
+    id: 'v5-scanner',
+    name: 'V5 Scanner',
+    brand: 'Dental Optics',
+    brandLabel: 'Intraoral 3D Systems',
+    category: 'scanners',
+    categoryLabel: 'Scanners Intra-Oraux 3D',
+    tagline: 'Scanner intra-oral ultra-rapide à haute précision et capture couleur photoréaliste.',
+    description: 'Numérisation 3D directe en bouche sans poudre, champ de vision étendu et flux numérique ouvert STL / PLY / OBJ.',
+    fullOverview: 'Le V5 Scanner est un scanner intra-oral compact et ultra-léger conçu pour offrir une expérience de prise d\'empreinte optique fluide et sans effort. Grâce à son capteur optique haute fréquence, il capture des arcades complètes en moins de 45 secondes avec une précision micrométrique. Son architecture logicielle ouverte permet l\'export direct des fichiers vers tous les logiciels CAD/CAM (Exocad, Dental Wings, 3Shape).',
     image: 'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=80',
     gallery: [
       'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=80'
+      'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=80'
     ],
     specs: [
-      { label: 'Origin', value: '100% Made in Italy (Castellini)' },
-      { label: 'Display Console', value: '7" Full Touch HD Multimedia Screen' },
-      { label: 'Delivery Arms', value: 'Continental or International System' },
-      { label: 'Micromotor', value: 'i-MMrL Brushless LED (100 - 40,000 RPM)' },
-      { label: 'Hygiene Cycles', value: 'Autosteril & Time Flushing Automated' },
-      { label: 'Operating Light', value: 'Venus Plus L LED (3,000 - 50,000 Lux)' }
+      { label: 'Vitesse de Scan', value: 'Arcade complète en moins de 45 secondes' },
+      { label: 'Poids Pièce à Main', value: '198 grammes (Ultra-léger ergonomique)' },
+      { label: 'Format d\'Export', value: 'STL, PLY, OBJ (Système 100% ouvert sans abonnement)' },
+      { label: 'Technologie', value: 'Acquisition vidéo 3D dynamique en couleurs vraies sans poudre' },
+      { label: 'Embouts Autoclavables', value: 'Embouts réversibles autoclavables jusqu\'à 100 cycles' },
+      { label: 'Connexion', value: 'Câble USB 3.0 Direct Plug & Play' }
     ],
     features: [
-      'Multi-profile memorization for different dental practitioners',
-      'Integrated endodontic reciprocating wave and apex locator',
-      'Autosteril automatic internal water line and suction disinfection',
-      'Soft Motion electromechanical chair with 190 kg load rating',
-      'Pneumatically balanced instrument delivery arm with zero drift'
+      'Numérisation ultra-rapide réduisant le temps au fauteuil et le réflexe nauséeux',
+      'Capture des détails de ligne de finition et des textures gingivales en vraie couleur',
+      'Reprise automatique du scan instantanée sans perte de repères',
+      'Fourni avec suite logicielle de modélisation pré-prothétique et analyse d\'occlusion',
+      'Aucun coût caché ni frais de licence annuelle obligatoire'
     ],
+    brochureUrl: 'https://drive.google.com/drive/folders/1pl1nGxkuw02NutZ1VwJiYdIm0W80Y5Aa?usp=drive_link',
+    stockStatus: 'in_stock',
+    warranty: '2 Ans Support Technique Inclus',
     isFeatured: true
   },
   {
-    id: 'skema-5',
-    name: 'Castellini Skema 5',
-    brand: 'Castellini',
-    brandLabel: 'Castellini Italy',
-    category: 'units',
-    categoryLabel: 'Dental Treatment Unit',
-    tagline: 'Versatile and ergonomic dental unit with Smart Touch control and Italian styling.',
-    description: 'Engineered for everyday practice efficiency with intuitive Smart Touch controls, compact footprint, and whisper-quiet electromechanical movements.',
-    fullOverview: 'The Castellini Skema 5 provides dental surgeons with great operational freedom. Whether configured with over-the-patient continental arms or hanging tube international delivery, its streamlined profile and robust Italian mechanics ensure reliable performance for decades.',
-    image: 'https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=1200&q=80',
+    id: 'v6-scanner',
+    name: 'V6 Scanner',
+    brand: 'Dental Optics AI',
+    brandLabel: 'Next-Gen AI Intraoral Systems',
+    category: 'scanners',
+    categoryLabel: 'Scanners Intra-Oraux IA',
+    tagline: 'Scanner intra-oral de nouvelle génération avec intelligence artificielle et calibration dynamique.',
+    description: 'Filtrage IA en temps réel des joues et de la langue, embouts chauffants anti-buée et détection automatique des teintes.',
+    fullOverview: 'Le V6 Scanner représente le summum de la numérisation intra-orale intelligente. Son algorithme d\'intelligence artificielle filtre automatiquement les artefacts indésirables (langue, joues, doigts) pendant l\'acquisition en direct, assurant un scan fluide et sans reprise. Doté d\'embouts chauffants instantanés anti-buée et d\'un spectromètre numérique de teinte dentaire, il sublime la communication patient et la précision prothétique.',
+    image: 'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=80'
+    ],
     specs: [
-      { label: 'Origin', value: 'Made in Italy' },
-      { label: 'Control Display', value: 'Smart Touch Digital Display' },
-      { label: 'Delivery Model', value: 'Continental / International' },
-      { label: 'Operating Light', value: 'Venus E LED with No-Touch Sensor' },
-      { label: 'Headrest', value: 'Double-Articulated Pneumatic Lock' }
+      { label: 'Intelligence Artificielle', value: 'Filtrage automatique des tissus mous et salive en temps réel' },
+      { label: 'Vitesse d\'Acquisition', value: 'Arcade complète en moins de 30 secondes' },
+      { label: 'Système Anti-Buée', value: 'Chauffe instantanée de l\'embout automatique' },
+      { label: 'Précision Clinique', value: '< 10 microns certifiée' },
+      { label: 'Détection de Teinte', value: 'Spectrophotométrie numérique multi-zones intégrée' },
+      { label: 'Embouts', value: 'Standard & Pédiatrique autoclavables à 134°C' }
     ],
     features: [
-      'Compact floor footprint ideal for private clinics and dental practices',
-      'Autoclavable silicone instrument pads and removable ceramic cuspidor',
-      'Integrated ultrasonic scaler with LED fiber-optic illumination',
-      'Programmable chair memory positions for quick patient entry and exit'
+      'Filtrage IA ultra-performant éliminant automatiquement les éléments perturbateurs',
+      'Bouton de commande gestuelle ou tactile sur la pièce à main pour naviguer sans toucher l\'écran',
+      'Rapport d\'analyse orthodontique et prévisualisation avant/après pour le patient',
+      'Profondeur de champ élargie jusqu\'à 20 mm facilitant les zones postérieures étroites',
+      'Compatibilité totale avec les usineuses CAD/CAM et imprimantes 3D dentaires'
     ],
+    brochureUrl: 'https://drive.google.com/drive/folders/1gGqv-ZHCoefDIH-oaiPRFdQQ5whZJgvq?usp=drive_link',
+    stockStatus: 'in_stock',
+    warranty: '2 Ans Pièces, Main d\'œuvre & Mises à Jour IA',
     isFeatured: true
   },
   {
-    id: 'puma-eli',
-    name: 'Castellini Puma ELI',
-    brand: 'Castellini',
-    brandLabel: 'Castellini Italy',
-    category: 'units',
-    categoryLabel: 'Dental Treatment Unit',
-    tagline: 'Dynamic, essential, and supremely reliable treatment unit made in Italy.',
-    description: 'The optimal balance of Italian aesthetics, clinical functionality, and exceptional durability for modern dental clinics.',
-    fullOverview: 'The Puma ELI provides dental professionals with pure Italian styling and uncompromised dependability. Featuring a simple interface, high-grade seamless upholstery, and smooth positioning, it is the favored workhorse for demanding clinics.',
-    image: 'https://images.unsplash.com/photo-1629909615184-74f495363b67?auto=format&fit=crop&w=1200&q=80',
+    id: 'photogrammetry-camera',
+    name: 'Photogrammetry Camera',
+    brand: 'Implant Metrology',
+    brandLabel: 'All-on-X Precision Optics',
+    category: 'scanners',
+    categoryLabel: 'Photogrammétrie Implantologique',
+    tagline: 'Caméra stéréoscopique de photogrammétrie pour capture instantanée de positions implantaires All-on-X.',
+    description: 'Précision absolue des cas All-on-4 / All-on-6 en quelques secondes, éliminant les transferts d\'empreintes et tirages de plâtre.',
+    fullOverview: 'La Photogrammetry Camera révolutionne l\'implantologie pour arcades complètes (All-on-X). Grâce à son double système de caméras optiques haute résolution et ses repères géométriques codés, elle mesure avec une exactitude micrométrique les distances et angulations tridimensionnelles entre implants en moins de 10 secondes. Zéro contrainte d\'empreinte physique, confort absolu pour le patient et passivité prothétique parfaite dès le premier essai.',
+    image: 'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=1200&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&q=80'
+    ],
     specs: [
-      { label: 'Origin', value: 'Made in Italy' },
-      { label: 'Keypad', value: 'Numeric LED Display & Capacitive Keys' },
-      { label: 'Cuspidor', value: 'Ceramic Swivel Cuspidor' },
-      { label: 'Lighting', value: 'LED Surgical Lamp' }
+      { label: 'Précision Métrologique', value: '< 5 microns entre implants' },
+      { label: 'Temps de Capture', value: '< 10 secondes pour une arcade complète' },
+      { label: 'Optique Stéréoscopique', value: 'Double capteur CMOS haute définition calibré' },
+      { label: 'Scan Bodies', value: 'Repères codés haute précision autoclavables réutilisables' },
+      { label: 'Flux Numérique', value: 'Génération directe de fichiers CAD compatibles Exocad' },
+      { label: 'Compatibilité Implantaire', value: 'Compatible toutes marques implantaires (Straumann, Nobel, etc.)' }
     ],
     features: [
-      'Intuitive keypad with programmable chair positions',
-      'Smooth and quiet electromechanical movement',
-      'High-grade Italian mechanical components designed for longevity',
-      'Rapid maintenance access for filters and tubing'
-    ]
+      'Élimination totale des erreurs de retrait de résine et de plâtre lors des prises d\'empreintes',
+      'Ajustage passif parfait garanti des barres et bridges transvissés sur implants',
+      'Gain de temps majeur au bloc opératoire le jour de la chirurgie pour mise en charge immédiate',
+      'Confort inégalé pour le patient sans porte-empreinte lourd ni goût de silicone',
+      'Calibration d\'usine certifiée et vérification automatique de stabilité'
+    ],
+    brochureUrl: 'https://drive.google.com/drive/folders/1QZX-tviPLDAYbwthSZWmrJ7639hhh0HP?usp=drive_link',
+    stockStatus: 'in_stock',
+    warranty: '2 Ans Support Technique Spécialisé',
+    isFeatured: true
   },
   {
-    id: 'thalya-plus',
-    name: 'Castellini Thalya Plus',
-    brand: 'Castellini',
-    brandLabel: 'Castellini Italy',
-    category: 'hygiene',
-    categoryLabel: 'Handpiece Maintenance Station',
-    tagline: 'Automatic cleaning, disinfection, lubrication, and purging station for 4 rotary instruments.',
-    description: 'Ensures thorough maintenance and extends the lifespan of turbines, contra-angles, and handpieces in just seconds.',
-    fullOverview: 'The Thalya Plus handpiece station cleans, lubricates, and flushes up to 4 dental instruments simultaneously. With its integrated pressure gauge and automatic rotation during cycles, it ensures optimal hygiene standards and protects your expensive handpiece investments.',
-    image: 'https://images.unsplash.com/photo-1581092580497-e0d23cbdf1dc?auto=format&fit=crop&w=1200&q=80',
+    id: '3-in-1-photogrammetry-scanner',
+    name: '3 in 1 Photogrammetry Scanner',
+    brand: 'Digital Implant Suite',
+    brandLabel: 'All-in-One Full Arch & Face Suite',
+    category: 'scanners',
+    categoryLabel: 'Systèmes 3-en-1 Photogrammétrie & Scan',
+    tagline: 'Solution tout-en-un révolutionnaire : Photogrammétrie implantaire, Scanner intra-oral et Scanner facial.',
+    description: 'Le système numérique le plus complet pour l\'implantologie guidée, la dentisterie esthétique et la réhabilitation complète.',
+    fullOverview: 'Le 3 in 1 Photogrammetry Scanner est la station numérique ultime regroupant 3 technologies majeures dans un seul équipement : photogrammétrie implantaire de haute précision pour All-on-X, scanner intra-oral 3D pour la capture des muqueuses et arcades dentaires, et numérisation faciale 3D pour l\'analyse esthétique du sourire. Il offre un flux de travail continu du diagnostic à la pose de la prothèse définitive avec un alignement automatique parfaits des trois sources de données.',
+    image: 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=80'
+    ],
     specs: [
-      { label: 'Capacity', value: '4 Instruments simultaneously' },
-      { label: 'Cycle Duration', value: '55 to 120 seconds' },
-      { label: 'Dosage', value: 'Micro-Metered Precision Injection' },
-      { label: 'Interface', value: 'Digital Cycle Control Panel' }
+      { label: 'Triple Technologie', value: 'Photogrammétrie + Scanner Intra-oral + Scanner Facial 3D' },
+      { label: 'Précision Implantaire', value: '< 5 microns (Photogrammétrie All-on-X)' },
+      { label: 'Alignement Automatique', value: 'Fusion instantanée Implants + Tissus mous + Esthétique faciale' },
+      { label: 'Écran & Station', value: 'Station mobile avec écran tactile 4K Ultra HD orientable' },
+      { label: 'Formats Ouverts', value: 'Export direct STL, OBJ, PLY sans restriction' },
+      { label: 'Intégration CAD', value: 'Connexion directe Exocad Chairside & DentalCAD' }
     ],
     features: [
-      'Fully automatic 4-step cycle: purge, clean, lubricate, dry',
-      'Protects micro-bearings and internal spray ducts',
-      'Universal adapters for all major handpiece brands',
-      'Transparent oil level inspection window'
-    ]
+      'Solution clinique complète couvrant 100% du flux implantaire et esthétique',
+      'Visualisation du projet prothétique directement intégré au visage du patient',
+      'Zéro intermédiaire, zéro reprise d\'empreinte, passivité parfaite immédiate',
+      'Chariot ergonomique motorisé avec autonomie sur batterie disponible',
+      'Formation complète sur site et accompagnement clinique personnalisé par nos experts'
+    ],
+    brochureUrl: 'https://drive.google.com/drive/folders/1ZTZdHoznOnmq26ldQjZ3wVgXnx1N9oB7?usp=drive_link',
+    stockStatus: 'in_stock',
+    warranty: '2 Ans Formation & Garantie Complète',
+    isFeatured: true
   }
 ];
+
+export const PRODUCTS = INITIAL_PRODUCTS;
+

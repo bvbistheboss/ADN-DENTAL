@@ -125,16 +125,14 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ onRequestQ
                 <span>{t('btn_quote')}</span>
               </button>
 
-              <button
-                onClick={() => {
-                  const SALES_NUM = '213698094000';
-                  const msg = encodeURIComponent(`Hello, I would like to request a live demonstration of ${product.name}`);
-                  window.open(`https://wa.me/${SALES_NUM}?text=${msg}`, '_blank');
-                }}
-                className="border border-zinc-300 hover:border-black text-zinc-900 px-8 py-4 rounded-full text-xs font-bold uppercase tracking-widest transition-all cursor-pointer"
+              <a
+                href={`https://wa.me/213698094000?text=${encodeURIComponent(`Bonjour ADN Dental, je souhaite demander une démonstration en direct de l'équipement : ${product.name}`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="border border-zinc-300 hover:border-black text-zinc-900 px-8 py-4 rounded-full text-xs font-bold uppercase tracking-widest transition-all inline-flex items-center justify-center text-center"
               >
                 {t('btn_demo')}
-              </button>
+              </a>
             </div>
 
             {/* Overview */}

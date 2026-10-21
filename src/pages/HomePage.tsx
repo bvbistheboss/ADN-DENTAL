@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { useCatalog } from '../context/CatalogContext';
 import { ProductCard } from '../components/ProductCard';
-import { ArrowRight, ShieldCheck, Award, Sparkles, Wrench, CheckCircle2, ChevronRight, MapPin, Zap } from 'lucide-react';
+import { ArrowRight, ShieldCheck, Wrench, CheckCircle2, ChevronRight, PhoneCall, Sparkles, Award } from 'lucide-react';
 import { motion } from 'motion/react';
 
 interface HomePageProps {
@@ -14,55 +14,43 @@ export const HomePage: React.FC<HomePageProps> = ({ onRequestQuote }) => {
   const { t } = useLanguage();
   const { products, news } = useCatalog();
 
+  // Flagship 4 products for clean showcase
   const featuredProducts = products.filter((p) => p.isFeatured).slice(0, 4);
 
   return (
     <div className="min-h-screen bg-white">
       
       {/* HERO SECTION */}
-      <section className="relative bg-[#09090b] text-white min-h-[85vh] flex items-center overflow-hidden pt-24 pb-16 px-4 sm:px-8">
-        {/* Background Image Layer */}
-        <div className="absolute top-0 right-0 w-full lg:w-[55%] h-full opacity-35 lg:opacity-75 bg-[url('https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1600&q=80')] bg-cover bg-center pointer-events-none [mask-image:linear-gradient(to_right,transparent,black_30%)]" />
+      <section className="relative bg-[#09090b] text-white pt-32 pb-20 px-4 sm:px-8 overflow-hidden border-b border-zinc-800/80">
+        {/* Subtle background dental imaging */}
+        <div 
+          className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_top_right,rgba(255,102,0,0.15),transparent_50%)] pointer-events-none" 
+        />
+        <div 
+          className="absolute right-0 top-0 w-full lg:w-1/2 h-full opacity-25 lg:opacity-40 bg-[url('https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1600&q=80')] bg-cover bg-center pointer-events-none [mask-image:linear-gradient(to_left,black,transparent)]"
+        />
 
         <div className="max-w-[1400px] mx-auto w-full relative z-10">
-          <div className="max-w-2xl space-y-6">
+          <div className="max-w-3xl space-y-6">
             
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-[#FF6600] text-xs font-bold uppercase tracking-widest"
-            >
-              <ShieldCheck className="w-4 h-4" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-zinc-700 text-[#FF6600] text-xs font-bold uppercase tracking-wider">
+              <ShieldCheck className="w-3.5 h-3.5" />
               <span>{t('hero_tag')}</span>
-            </motion.div>
+            </div>
 
-            <motion.h1 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              className="text-4xl sm:text-6xl lg:text-7xl font-black uppercase tracking-tight font-['Space_Grotesk'] leading-[0.95]"
-            >
+            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black uppercase tracking-tight font-['Space_Grotesk'] leading-[1.02]">
               {t('hero_title')}
-            </motion.h1>
+            </h1>
 
-            <motion.p 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
-              className="text-zinc-400 text-base sm:text-lg leading-relaxed font-normal"
-            >
+            <p className="text-zinc-300 text-base sm:text-lg leading-relaxed max-w-2xl font-normal">
               {t('hero_sub')}
-            </motion.p>
+            </p>
 
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-              className="flex flex-wrap items-center gap-4 pt-4"
-            >
+            {/* Clear Primary CTAs */}
+            <div className="flex flex-wrap items-center gap-4 pt-3">
               <Link
                 to="/catalog"
-                className="bg-[#FF6600] hover:bg-[#ff771c] text-white px-8 py-4 rounded-full text-xs font-bold uppercase tracking-widest hover:-translate-y-1 hover:shadow-[0_20px_40px_rgba(255,102,0,0.3)] transition-all inline-flex items-center gap-2"
+                className="bg-[#FF6600] hover:bg-[#ff771c] text-white px-7 py-3.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all inline-flex items-center gap-2 shadow-lg hover:-translate-y-0.5"
               >
                 <span>{t('hero_btn')}</span>
                 <ArrowRight className="w-4 h-4" />
@@ -70,145 +58,141 @@ export const HomePage: React.FC<HomePageProps> = ({ onRequestQuote }) => {
 
               <button
                 onClick={() => onRequestQuote()}
-                className="border border-white/30 hover:border-[#FF6600] text-white hover:text-[#FF6600] px-8 py-4 rounded-full text-xs font-bold uppercase tracking-widest transition-all cursor-pointer"
+                className="border border-zinc-600 hover:border-zinc-300 text-zinc-100 px-7 py-3.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all cursor-pointer bg-zinc-900/60"
               >
                 {t('hero_quote')}
               </button>
-            </motion.div>
-
-            {/* Quick Feature badges */}
-            <div className="pt-8 border-t border-white/10 flex flex-wrap items-center gap-6 sm:gap-8 text-xs font-bold uppercase text-zinc-400 font-['Space_Grotesk']">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-[#FF6600]" />
-                <span>5-Axis CAD/CAM Milling</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-[#FF6600]" />
-                <span>Ceramic & Pressing Furnaces</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-[#FF6600]" />
-                <span>24/7 Certified Tech Support</span>
-              </div>
             </div>
 
           </div>
         </div>
       </section>
 
-      {/* MARQUEE BANNER */}
-      <div className="bg-zinc-100 py-6 overflow-hidden border-b border-zinc-200">
-        <div className="flex whitespace-nowrap animate-[marquee_30s_linear_infinite] gap-16 font-['Space_Grotesk'] font-black text-xl text-zinc-400 uppercase tracking-widest">
-          <span>{t('marquee_milling')}</span>
-          <span>•</span>
-          <span>{t('marquee_furnaces')}</span>
-          <span>•</span>
-          <span>{t('marquee_units')}</span>
-          <span>•</span>
-          <span>{t('marquee_precision')}</span>
-          <span>•</span>
-          <span>{t('marquee_innovation')}</span>
-          <span>•</span>
-          <span>{t('marquee_support')}</span>
-          <span>•</span>
-          <span>{t('marquee_milling')}</span>
-          <span>•</span>
-          <span>{t('marquee_furnaces')}</span>
-          <span>•</span>
-          <span>{t('marquee_units')}</span>
+      {/* TRUST GUARANTEE RIBBON (Calm, structured, non-animated) */}
+      <section className="bg-zinc-50 border-b border-zinc-200/80 py-5 px-4 sm:px-8">
+        <div className="max-w-[1400px] mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 text-xs text-zinc-700 font-bold uppercase tracking-wider font-['Space_Grotesk']">
+          <div className="flex items-center gap-3">
+            <ShieldCheck className="w-4 h-4 text-[#FF6600] shrink-0" />
+            <span>Distributeur Agréé Algérie</span>
+          </div>
+          <div className="flex items-center gap-3">
+            <Award className="w-4 h-4 text-[#FF6600] shrink-0" />
+            <span>Garantie Constructeur 2 Ans</span>
+          </div>
+          <div className="flex items-center gap-3">
+            <Wrench className="w-4 h-4 text-[#FF6600] shrink-0" />
+            <span>SAV & Support 58 Wilayas</span>
+          </div>
+          <div className="flex items-center gap-3">
+            <CheckCircle2 className="w-4 h-4 text-[#FF6600] shrink-0" />
+            <span>Formation Clinique Incluse</span>
+          </div>
         </div>
-      </div>
+      </section>
 
-      {/* CATEGORIES BENTO SHOWCASE */}
-      <section className="py-24 px-4 sm:px-8 max-w-[1400px] mx-auto">
-        <div className="mb-12">
-          <span className="text-[#FF6600] font-bold uppercase tracking-widest text-xs block mb-2">
-            {t('cat_tag')}
-          </span>
-          <h2 className="text-3xl sm:text-5xl font-black uppercase font-['Space_Grotesk'] tracking-tight">
-            {t('cat_title')}
-          </h2>
+      {/* 3 CORE CATEGORIES (Direct intuitive entry points) */}
+      <section className="py-20 px-4 sm:px-8 max-w-[1400px] mx-auto">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+          <div>
+            <span className="text-[#FF6600] font-bold uppercase tracking-wider text-xs block mb-1">
+              {t('cat_tag')}
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-black uppercase font-['Space_Grotesk'] tracking-tight text-zinc-900">
+              {t('cat_title')}
+            </h2>
+          </div>
+
+          <Link
+            to="/catalog"
+            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-700 hover:text-[#FF6600] transition-colors"
+          >
+            <span>{t('nav_catalog')} (10 modèles)</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           
-          {/* Milling Machines Card */}
+          {/* Card 1: 3D Scanners & Photogrammetry */}
           <Link
-            to="/catalog?category=milling"
-            className="relative h-[480px] rounded-[40px] overflow-hidden group shadow-lg"
+            to="/catalog?category=scanners"
+            className="group relative rounded-3xl overflow-hidden bg-zinc-900 aspect-[4/5] sm:aspect-[3/4] flex flex-col justify-end p-6 sm:p-8 border border-zinc-200/20 hover:border-[#FF6600] transition-all shadow-md"
           >
             <img
-              src="https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=1200&q=80"
-              alt="CAD CAM Milling"
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+              src="https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=800&q=80"
+              alt="Scanners Intra-Oraux et Photogrammétrie"
+              className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-105 group-hover:opacity-75 transition-all duration-500"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent p-8 flex flex-col justify-end text-white">
-              <span className="text-[#FF6600] font-extrabold uppercase text-[10px] tracking-widest mb-2">
-                High Precision Production
+            <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent pointer-events-none" />
+            <div className="relative z-10 text-white space-y-2">
+              <span className="text-[#FF6600] text-[10px] font-black uppercase tracking-widest block">
+                4 Équipements
               </span>
-              <h3 className="text-2xl sm:text-3xl font-black uppercase font-['Space_Grotesk'] leading-tight mb-2">
-                {t('cat_milling_title')}
+              <h3 className="text-2xl font-black uppercase font-['Space_Grotesk'] leading-tight">
+                Scanners & Photogrammétrie
               </h3>
-              <p className="text-zinc-300 text-xs mb-5 line-clamp-2">
-                {t('cat_milling_desc')}
+              <p className="text-zinc-300 text-xs leading-relaxed line-clamp-2">
+                Scanners intra-oraux V5 et V6 avec IA, et caméras haute précision All-on-X.
               </p>
-              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white group-hover:text-[#FF6600] transition-colors">
-                <span>Explore Milling Units</span>
-                <ArrowRight className="w-4 h-4" />
+              <div className="pt-2 inline-flex items-center gap-2 text-xs font-bold uppercase text-[#FF6600] group-hover:translate-x-1 transition-transform">
+                <span>Découvrir</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </div>
             </div>
           </Link>
 
-          {/* Furnaces Card */}
+          {/* Card 2: Sterilization & Hygiene */}
           <Link
-            to="/catalog?category=furnaces"
-            className="relative h-[480px] rounded-[40px] overflow-hidden group shadow-lg"
+            to="/catalog?category=hygiene"
+            className="group relative rounded-3xl overflow-hidden bg-zinc-900 aspect-[4/5] sm:aspect-[3/4] flex flex-col justify-end p-6 sm:p-8 border border-zinc-200/20 hover:border-[#FF6600] transition-all shadow-md"
           >
             <img
-              src="https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=1200&q=80"
-              alt="Ceramic Furnaces"
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+              src="https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=800&q=80"
+              alt="Stérilisation et Autoclaves Classe B"
+              className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-105 group-hover:opacity-75 transition-all duration-500"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent p-8 flex flex-col justify-end text-white">
-              <span className="text-[#FF6600] font-extrabold uppercase text-[10px] tracking-widest mb-2">
-                Thermal & Firing Engineering
+            <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent pointer-events-none" />
+            <div className="relative z-10 text-white space-y-2">
+              <span className="text-[#FF6600] text-[10px] font-black uppercase tracking-widest block">
+                5 Équipements
               </span>
-              <h3 className="text-2xl sm:text-3xl font-black uppercase font-['Space_Grotesk'] leading-tight mb-2">
-                {t('cat_furnaces_title')}
+              <h3 className="text-2xl font-black uppercase font-['Space_Grotesk'] leading-tight">
+                Stérilisation & Hygiène
               </h3>
-              <p className="text-zinc-300 text-xs mb-5 line-clamp-2">
-                {t('cat_furnaces_desc')}
+              <p className="text-zinc-300 text-xs leading-relaxed line-clamp-2">
+                Autoclaves Classe B (23L et 5L), scelleuses thermiques SEAL 120 et distillateurs d'eau DRINK.
               </p>
-              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white group-hover:text-[#FF6600] transition-colors">
-                <span>Explore Furnaces & Suction</span>
-                <ArrowRight className="w-4 h-4" />
+              <div className="pt-2 inline-flex items-center gap-2 text-xs font-bold uppercase text-[#FF6600] group-hover:translate-x-1 transition-transform">
+                <span>Découvrir</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </div>
             </div>
           </Link>
 
-          {/* Dental Treatment Units Card */}
+          {/* Card 3: Mobile Workstations & Carts */}
           <Link
             to="/catalog?category=units"
-            className="relative h-[480px] rounded-[40px] overflow-hidden group shadow-lg md:col-span-2 lg:col-span-1"
+            className="group relative rounded-3xl overflow-hidden bg-zinc-900 aspect-[4/5] sm:aspect-[3/4] flex flex-col justify-end p-6 sm:p-8 border border-zinc-200/20 hover:border-[#FF6600] transition-all shadow-md"
           >
             <img
-              src="https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1200&q=80"
-              alt="Dental Treatment Units"
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+              src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=800&q=80"
+              alt="Chariots & Postes Mobiles Ergonomiques"
+              className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-105 group-hover:opacity-75 transition-all duration-500"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent p-8 flex flex-col justify-end text-white">
-              <span className="text-[#FF6600] font-extrabold uppercase text-[10px] tracking-widest mb-2">
-                Clinical Ergonomics & Hygiene
+            <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent pointer-events-none" />
+            <div className="relative z-10 text-white space-y-2">
+              <span className="text-[#FF6600] text-[10px] font-black uppercase tracking-widest block">
+                Poste Ergonomique
               </span>
-              <h3 className="text-2xl sm:text-3xl font-black uppercase font-['Space_Grotesk'] leading-tight mb-2">
-                {t('cat_units_title')}
+              <h3 className="text-2xl font-black uppercase font-['Space_Grotesk'] leading-tight">
+                Postes & Chariots Mobiles
               </h3>
-              <p className="text-zinc-300 text-xs mb-5 line-clamp-2">
-                {t('cat_units_desc')}
+              <p className="text-zinc-300 text-xs leading-relaxed line-clamp-2">
+                Poste mobile All-in-One avec écran tactile inclinable et berceau de scanner sécurisé.
               </p>
-              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white group-hover:text-[#FF6600] transition-colors">
-                <span>Explore Treatment Units</span>
-                <ArrowRight className="w-4 h-4" />
+              <div className="pt-2 inline-flex items-center gap-2 text-xs font-bold uppercase text-[#FF6600] group-hover:translate-x-1 transition-transform">
+                <span>Découvrir</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </div>
             </div>
           </Link>
@@ -216,30 +200,30 @@ export const HomePage: React.FC<HomePageProps> = ({ onRequestQuote }) => {
         </div>
       </section>
 
-      {/* FEATURED PRODUCTS GRID */}
-      <section className="py-20 bg-zinc-50 border-y border-zinc-200/80 px-4 sm:px-8">
-        <div className="max-w-[1400px] mx-auto">
+      {/* FEATURED PRODUCTS (Clean grid) */}
+      <section className="py-16 bg-zinc-50 border-y border-zinc-200/80 px-4 sm:px-8">
+        <div className="max-w-[1400px] mx-auto space-y-10">
           
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <span className="text-[#FF6600] font-bold uppercase tracking-widest text-xs block mb-2">
-                {t('cat_tag')}
+              <span className="text-[#FF6600] font-bold uppercase tracking-wider text-xs block mb-1">
+                Sélection Recommandée
               </span>
-              <h2 className="text-3xl sm:text-4xl font-black uppercase font-['Space_Grotesk'] tracking-tight">
-                {t('catalog_title')}
+              <h2 className="text-3xl sm:text-4xl font-black uppercase font-['Space_Grotesk'] tracking-tight text-zinc-900">
+                Équipements Phares
               </h2>
             </div>
 
             <Link
               to="/catalog"
-              className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-zinc-900 hover:text-[#FF6600] transition-colors"
+              className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-800 hover:text-[#FF6600] transition-colors"
             >
-              <span>{t('nav_catalog')}</span>
+              <span>Voir tout le catalogue</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {featuredProducts.map((product) => (
               <ProductCard
                 key={product.id}
@@ -252,144 +236,88 @@ export const HomePage: React.FC<HomePageProps> = ({ onRequestQuote }) => {
         </div>
       </section>
 
-      {/* STATS SECTION */}
-      <section className="bg-[#050505] text-white py-24 my-12 mx-4 sm:mx-8 rounded-[48px] sm:rounded-[60px] px-8">
-        <div className="max-w-[1200px] mx-auto text-center">
-          
-          <span className="text-[#FF6600] font-bold uppercase tracking-[0.2em] text-xs block mb-3">
-            National Presence Across Algeria
-          </span>
-          <h2 className="text-3xl sm:text-5xl font-black uppercase font-['Space_Grotesk'] tracking-tight mb-16 max-w-2xl mx-auto">
-            Trusted by Algeria\'s Leading Dental Laboratories
-          </h2>
+      {/* NATIONAL STATS (Clean 4 metrics) */}
+      <section className="py-20 px-4 sm:px-8 max-w-[1400px] mx-auto">
+        <div className="bg-[#09090b] text-white rounded-3xl p-8 sm:p-14 border border-zinc-800">
+          <div className="text-center max-w-2xl mx-auto mb-12 space-y-2">
+            <span className="text-[#FF6600] font-bold uppercase tracking-widest text-xs block">
+              Présence Nationale
+            </span>
+            <h2 className="text-2xl sm:text-4xl font-black uppercase font-['Space_Grotesk'] tracking-tight">
+              Au Service des Praticiens & Laboratoires en Algérie
+            </h2>
+          </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-12">
-            <div className="space-y-2">
-              <span className="text-5xl sm:text-7xl font-black text-[#FF6600] font-['Space_Grotesk'] block">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 text-center divide-y lg:divide-y-0 lg:divide-x divide-zinc-800">
+            <div className="pt-4 lg:pt-0">
+              <span className="text-4xl sm:text-5xl font-black text-[#FF6600] font-['Space_Grotesk'] block">
                 14+
               </span>
-              <span className="text-xs font-bold uppercase tracking-widest text-zinc-400 block">
+              <span className="text-xs font-bold uppercase tracking-wider text-zinc-400 mt-2 block">
                 {t('stats_years')}
               </span>
             </div>
 
-            <div className="space-y-2">
-              <span className="text-5xl sm:text-7xl font-black text-[#FF6600] font-['Space_Grotesk'] block">
-                69
+            <div className="pt-4 lg:pt-0">
+              <span className="text-4xl sm:text-5xl font-black text-[#FF6600] font-['Space_Grotesk'] block">
+                58
               </span>
-              <span className="text-xs font-bold uppercase tracking-widest text-zinc-400 block">
+              <span className="text-xs font-bold uppercase tracking-wider text-zinc-400 mt-2 block">
                 {t('stats_wilayas')}
               </span>
             </div>
 
-            <div className="space-y-2">
-              <span className="text-5xl sm:text-7xl font-black text-[#FF6600] font-['Space_Grotesk'] block">
+            <div className="pt-4 lg:pt-0">
+              <span className="text-4xl sm:text-5xl font-black text-[#FF6600] font-['Space_Grotesk'] block">
                 500+
               </span>
-              <span className="text-xs font-bold uppercase tracking-widest text-zinc-400 block">
+              <span className="text-xs font-bold uppercase tracking-wider text-zinc-400 mt-2 block">
                 {t('stats_units')}
               </span>
             </div>
 
-            <div className="space-y-2">
-              <span className="text-5xl sm:text-7xl font-black text-[#FF6600] font-['Space_Grotesk'] block">
+            <div className="pt-4 lg:pt-0">
+              <span className="text-4xl sm:text-5xl font-black text-[#FF6600] font-['Space_Grotesk'] block">
                 24h
               </span>
-              <span className="text-xs font-bold uppercase tracking-widest text-zinc-400 block">
-                {t('stats_support')}
+              <span className="text-xs font-bold uppercase tracking-wider text-zinc-400 mt-2 block">
+                Assistance SAV
               </span>
             </div>
           </div>
-
         </div>
       </section>
 
-      {/* LATEST NEWS & EDUCATION */}
-      <section className="py-24 px-4 sm:px-8 max-w-[1400px] mx-auto">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
-          <div>
-            <span className="text-[#FF6600] font-bold uppercase tracking-widest text-xs block mb-2">
-              Updates & Academy
+      {/* QUICK CONTACT BANNER */}
+      <section className="pb-20 px-4 sm:px-8 max-w-[1400px] mx-auto">
+        <div className="bg-zinc-100 rounded-3xl p-8 sm:p-12 border border-zinc-200/80 flex flex-col lg:flex-row items-center justify-between gap-8">
+          <div className="space-y-2 text-center lg:text-left max-w-xl">
+            <span className="text-[#FF6600] text-xs font-bold uppercase tracking-wider block">
+              Accompagnement & Devis
             </span>
-            <h2 className="text-3xl sm:text-4xl font-black uppercase font-['Space_Grotesk'] tracking-tight">
-              {t('news_title')}
-            </h2>
+            <h3 className="text-2xl sm:text-3xl font-black uppercase font-['Space_Grotesk'] text-zinc-900">
+              Un projet d'équipement ou besoin d'une démonstration ?
+            </h3>
+            <p className="text-zinc-600 text-sm">
+              Nos spécialistes vous conseillent sur le choix des scanners 3D, autoclaves et équipements adaptés à votre structure.
+            </p>
           </div>
 
-          <Link
-            to="/news"
-            className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-zinc-900 hover:text-[#FF6600] transition-colors"
-          >
-            <span>All Articles</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-
-        <div className={`grid grid-cols-1 ${news.length > 1 ? 'md:grid-cols-3' : 'max-w-xl mx-auto'} gap-8`}>
-          {news.map((article) => (
-            <div key={article.id} className="bg-white rounded-3xl border border-zinc-200 overflow-hidden flex flex-col group hover:border-[#FF6600] transition-colors">
-              <div className="aspect-video overflow-hidden">
-                <img
-                  src={article.image}
-                  alt={article.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-              </div>
-              <div className="p-6 flex-1 flex flex-col justify-between">
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-[#FF6600]">
-                    <span>{article.category}</span>
-                    <span className="text-zinc-400">{article.date}</span>
-                  </div>
-                  <h3 className="text-lg font-black uppercase font-['Space_Grotesk'] leading-tight group-hover:text-[#FF6600] transition-colors">
-                    {article.title}
-                  </h3>
-                  <p className="text-zinc-500 text-xs line-clamp-3 leading-relaxed">
-                    {article.summary}
-                  </p>
-                </div>
-
-                <Link
-                  to="/news"
-                  className="pt-6 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-900 hover:text-[#FF6600] transition-colors"
-                >
-                  <span>{t('read_more')}</span>
-                  <ChevronRight className="w-4 h-4" />
-                </Link>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* TECH SUPPORT CTA BANNER */}
-      <section className="bg-gradient-to-r from-zinc-900 via-black to-zinc-900 text-white py-16 px-6 sm:px-12 my-12 max-w-[1400px] mx-auto rounded-[36px] flex flex-col lg:flex-row items-center justify-between gap-8 border border-white/10">
-        <div className="space-y-3 text-center lg:text-left">
-          <div className="inline-flex items-center gap-2 text-[#FF6600] text-xs font-bold uppercase tracking-widest">
-            <Wrench className="w-4 h-4" />
-            <span>{t('tech_badge')}</span>
+          <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto shrink-0">
+            <button
+              onClick={() => onRequestQuote()}
+              className="bg-[#FF6600] hover:bg-[#ff771c] text-white px-7 py-3.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all w-full sm:w-auto text-center cursor-pointer shadow-md"
+            >
+              Demander un devis
+            </button>
+            <a
+              href="tel:+213698094000"
+              className="border border-zinc-300 hover:border-zinc-900 bg-white text-zinc-900 px-7 py-3.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all w-full sm:w-auto text-center flex items-center justify-center gap-2"
+            >
+              <PhoneCall className="w-3.5 h-3.5 text-[#FF6600]" />
+              <span>+213 698 09 40 00</span>
+            </a>
           </div>
-          <h3 className="text-2xl sm:text-4xl font-black uppercase font-['Space_Grotesk']">
-            {t('tech_title')}
-          </h3>
-          <p className="text-zinc-400 text-sm max-w-2xl">
-            {t('tech_sub')}
-          </p>
-        </div>
-
-        <div className="flex flex-col sm:flex-row items-center gap-4 shrink-0">
-          <Link
-            to="/support"
-            className="bg-[#FF6600] hover:bg-[#ff771c] text-white px-8 py-4 rounded-full text-xs font-bold uppercase tracking-widest transition-all w-full sm:w-auto text-center"
-          >
-            {t('ticket_title')}
-          </Link>
-          <a
-            href="tel:+213698094000"
-            className="border border-white/30 hover:border-white text-white px-8 py-4 rounded-full text-xs font-bold uppercase tracking-widest transition-all w-full sm:w-auto text-center"
-          >
-            +213 698 09 40 00
-          </a>
         </div>
       </section>
 

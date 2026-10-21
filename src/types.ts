@@ -7,6 +7,20 @@ export interface ProductSpec {
   value: string;
 }
 
+export interface BrandItem {
+  id: string; // Unique key e.g. "DGSHAPE", "Zubler", "Aidite"
+  name: string; // Full display name e.g. "DGSHAPE by Roland"
+  countryOrNote?: string; // e.g. "Japon", "Allemagne"
+  description?: string;
+}
+
+export interface CategoryItem {
+  id: string; // Unique slug e.g. "scanners", "hygiene", "units", "cadcam"
+  label: string; // Full title e.g. "Scanners Intra-Oraux & Photogrammétrie"
+  badge?: string; // Short badge label e.g. "Scanners 3D"
+  description?: string;
+}
+
 export interface Product {
   id: string;
   name: string;
