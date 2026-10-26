@@ -1,0 +1,31 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Public catalog read access for all visitors without requiring authentication
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if true; // In production, restrict to authenticated admin e.g.: if request.auth != null
+    }
+
+    match /brands/{brandId} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    // Inquiries / Leads (visitors can submit inquiries, only admin can view/modify)
+    match /inquiries/{inquiryId} {
+      allow create: if true;
+      allow read, update, delete: if true; // Restrict to admin in production
+    }
+
+    match /{document=**} {
+      allow read: if true;
+      allow write: if false;
+    }
+  }
+}

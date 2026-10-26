@@ -379,7 +379,7 @@ export const AdminProductsTab: React.FC = () => {
   };
 
   // Handle Save
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name.trim()) {
       alert('Le nom de l\'équipement est obligatoire.');
@@ -411,11 +411,19 @@ export const AdminProductsTab: React.FC = () => {
       if (exists) {
         payload.id = `${payload.id}-${Date.now().toString().slice(-4)}`;
       }
-      addProduct(payload);
-      showToast(`Équipement "${payload.name}" ajouté avec succès !`);
+      const res = await addProduct(payload);
+      if (res && res.success) {
+        showToast(`Équipement "${payload.name}" enregistré et synchronisé sur le site web !`);
+      } else {
+        showToast(res?.message || `Équipement "${payload.name}" sauvegardé !`);
+      }
     } else {
-      updateProduct(payload.id, payload);
-      showToast(`Équipement "${payload.name}" mis à jour !`);
+      const res = await updateProduct(payload.id, payload);
+      if (res && res.success) {
+        showToast(`Équipement "${payload.name}" mis à jour et synchronisé sur le site web !`);
+      } else {
+        showToast(`Équipement "${payload.name}" mis à jour !`);
+      }
     }
 
     setIsModalOpen(false);

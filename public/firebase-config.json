@@ -1,0 +1,9 @@
+{
+  "_comment": "Optionnel: Si vous préférez ne pas configurer les variables sur Vercel, vous pouvez coller directement vos clés Firebase ici et pousser sur GitHub.",
+  "apiKey": "",
+  "authDomain": "",
+  "projectId": "",
+  "storageBucket": "",
+  "messagingSenderId": "",
+  "appId": ""
+}

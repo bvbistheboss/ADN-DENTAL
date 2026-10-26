@@ -41,6 +41,8 @@ export const AdminPage: React.FC = () => {
     logoutAdmin,
     serverStatus,
     syncWithServer,
+    cloudStatus,
+    isCloudConfigured,
   } = useCatalog();
 
   const [activeTab, setActiveTab] = useState<AdminTab>('products');
@@ -153,19 +155,35 @@ export const AdminPage: React.FC = () => {
         {/* Top Bar Header */}
         <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-2xl">
           <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className={`w-2.5 h-2.5 rounded-full ${
-                serverStatus === 'online' ? 'bg-emerald-400 animate-pulse' :
-                serverStatus === 'syncing' ? 'bg-amber-400 animate-spin' : 'bg-red-400'
-              }`} />
-              <span className={`text-[10px] font-black uppercase tracking-widest ${
-                serverStatus === 'online' ? 'text-emerald-400' :
-                serverStatus === 'syncing' ? 'text-amber-400' : 'text-red-400'
-              }`}>
-                {serverStatus === 'online' ? 'Serveur Central Connecté • En direct pour tous les visiteurs' :
-                 serverStatus === 'syncing' ? 'Synchronisation Serveur en cours...' :
-                 'Mode Hors-Ligne (Stockage Navigateur Actif)'}
-              </span>
+            <div className="flex items-center gap-3 flex-wrap">
+              <div className="flex items-center gap-2">
+                <span className={`w-2.5 h-2.5 rounded-full ${
+                  cloudStatus === 'connected' ? 'bg-emerald-400 animate-pulse' :
+                  serverStatus === 'online' ? 'bg-emerald-400 animate-pulse' :
+                  serverStatus === 'syncing' ? 'bg-amber-400 animate-spin' : 'bg-amber-500'
+                }`} />
+                <span className={`text-[10px] font-black uppercase tracking-widest ${
+                  cloudStatus === 'connected' ? 'text-emerald-400' :
+                  serverStatus === 'online' ? 'text-emerald-400' :
+                  serverStatus === 'syncing' ? 'text-amber-400' : 'text-amber-400'
+                }`}>
+                  {cloudStatus === 'connected'
+                    ? 'Base Partagée Cloud (Firestore) : Connectée • Visible par tous les visiteurs'
+                    : serverStatus === 'online'
+                    ? 'Serveur Local Connecté'
+                    : 'Base Cloud Non Configurée (Mode Local / Navigateur)'}
+                </span>
+              </div>
+
+              {!isCloudConfigured && (
+                <button
+                  type="button"
+                  onClick={() => setIsSettingsOpen(true)}
+                  className="text-[10px] bg-[#FF6600]/20 hover:bg-[#FF6600]/30 text-[#FF6600] font-bold px-2 py-0.5 rounded-md border border-[#FF6600]/40 transition-colors cursor-pointer"
+                >
+                  Configurer Vercel Cloud DB →
+                </button>
+              )}
             </div>
             <h1 className="text-2xl sm:text-3xl font-black uppercase font-['Space_Grotesk'] text-white">
               Gestion de la Plateforme ADN Dental

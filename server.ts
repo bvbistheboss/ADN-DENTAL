@@ -103,13 +103,46 @@ function loadStore(): CatalogStore {
   return initial;
 }
 
-function saveStore(store: CatalogStore): boolean {
+function saveStore(currentStore: CatalogStore): boolean {
   try {
+    currentStore.lastUpdated = new Date().toISOString();
+
+    // 1. Write data/catalog-store.json
     if (!fs.existsSync(DATA_DIR)) {
       fs.mkdirSync(DATA_DIR, { recursive: true });
     }
-    store.lastUpdated = new Date().toISOString();
-    fs.writeFileSync(STORE_FILE, JSON.stringify(store, null, 2), 'utf-8');
+    fs.writeFileSync(STORE_FILE, JSON.stringify(currentStore, null, 2), 'utf-8');
+
+    // 2. Persist directly to src/data/products.ts so changes are permanent in the source repository!
+    try {
+      const productsFile = path.resolve(__dirname, 'src', 'data', 'products.ts');
+      const productsTs = `import { Product } from '../types';\n\nexport const INITIAL_PRODUCTS: Product[] = ${JSON.stringify(
+        currentStore.products,
+        null,
+        2
+      )};\n\nexport const PRODUCTS = INITIAL_PRODUCTS;\n`;
+      fs.writeFileSync(productsFile, productsTs, 'utf-8');
+    } catch (e) {
+      console.error('[Server] Could not update src/data/products.ts:', e);
+    }
+
+    // 3. Persist directly to src/data/taxonomy.ts
+    try {
+      const taxonomyFile = path.resolve(__dirname, 'src', 'data', 'taxonomy.ts');
+      const taxonomyTs = `import { BrandItem, CategoryItem } from '../types';\n\nexport const INITIAL_BRANDS: BrandItem[] = ${JSON.stringify(
+        currentStore.brands,
+        null,
+        2
+      )};\n\nexport const INITIAL_CATEGORIES: CategoryItem[] = ${JSON.stringify(
+        currentStore.categories,
+        null,
+        2
+      )};\n`;
+      fs.writeFileSync(taxonomyFile, taxonomyTs, 'utf-8');
+    } catch (e) {
+      console.error('[Server] Could not update src/data/taxonomy.ts:', e);
+    }
+
     return true;
   } catch (err) {
     console.error('[Server] Error saving catalog store to disk:', err);
@@ -119,9 +152,26 @@ function saveStore(store: CatalogStore): boolean {
 
 // In-memory store initialized from disk
 let store: CatalogStore = loadStore();
+// Remove any temporary test products if present
+if (store.products.some((p) => p.id === 'test-product-1')) {
+  store.products = store.products.filter((p) => p.id !== 'test-product-1');
+  saveStore(store);
+}
 
 async function startServer() {
   const app = express();
+
+  // Enable CORS & Preflight handling for browser clients and iframes
+  app.use((req, res, next) => {
+    res.header('Access-Control-Allow-Origin', '*');
+    res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
+    if (req.method === 'OPTIONS') {
+      res.sendStatus(200);
+      return;
+    }
+    next();
+  });
 
   // Parse JSON payloads with high limit for product photography / images
   app.use(express.json({ limit: '50mb' }));

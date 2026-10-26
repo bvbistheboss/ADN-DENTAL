@@ -13,6 +13,14 @@ import {
 import { PRODUCTS as INITIAL_PRODUCTS } from '../data/products';
 import { NEWS_ARTICLES as INITIAL_NEWS, COURSES as INITIAL_COURSES, DOWNLOADS as INITIAL_DOWNLOADS } from '../data/content';
 import { INITIAL_BRANDS, INITIAL_CATEGORIES } from '../data/taxonomy';
+import {
+  isFirebaseConfigured,
+  fetchCloudCatalog,
+  subscribeToCloudCatalog,
+  saveProductToCloud,
+  deleteProductFromCloud,
+  seedCloudDatabaseIfEmpty,
+} from '../services/firebase';
 
 // Re-export taxonomy defaults
 export { INITIAL_BRANDS, INITIAL_CATEGORIES };
@@ -31,9 +39,9 @@ const DEFAULT_PWD = 'adn2026';
 // Helper to safely compress images on the client side using an offscreen canvas
 export const compressImageFile = async (
   file: File,
-  maxWidth = 1200,
-  maxHeight = 1200,
-  quality = 0.82
+  maxWidth = 960,
+  maxHeight = 960,
+  quality = 0.78
 ): Promise<string> => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -75,6 +83,71 @@ export const compressImageFile = async (
   });
 };
 
+// =========================================================================
+// INDEXED-DB PERSISTENCE (Handles heavy image payloads without 5MB quota limits)
+// =========================================================================
+const IDB_NAME = 'adn_dental_catalog_idb_v2';
+const IDB_STORE = 'catalog_data';
+
+const getIDB = (): Promise<IDBDatabase | null> => {
+  if (typeof window === 'undefined' || !window.indexedDB) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    try {
+      const req = window.indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) {
+          db.createObjectStore(IDB_STORE);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+};
+
+export const idbGet = async <T,>(key: string): Promise<T | null> => {
+  try {
+    const db = await getIDB();
+    if (!db) return null;
+    return new Promise((resolve) => {
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const store = tx.objectStore(IDB_STORE);
+      const req = store.get(key);
+      req.onsuccess = () => resolve((req.result as T) ?? null);
+      req.onerror = () => resolve(null);
+    });
+  } catch {
+    return null;
+  }
+};
+
+export const idbSet = async (key: string, value: any): Promise<void> => {
+  try {
+    const db = await getIDB();
+    if (!db) return;
+    return new Promise((resolve) => {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      const store = tx.objectStore(IDB_STORE);
+      const req = store.put(value, key);
+      req.onsuccess = () => resolve();
+      req.onerror = () => resolve();
+    });
+  } catch {
+    // silent fallback
+  }
+};
+
+export const safeLocalStorageSet = (key: string, value: any) => {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (err) {
+    console.warn(`[Storage] LocalStorage quota limit reached for ${key}. IndexedDB preserved the state.`, err);
+  }
+};
+
 interface FullSystemBackup {
   version: string;
   exportedAt: string;
@@ -91,9 +164,9 @@ interface CatalogContextType {
   // Products
   products: Product[];
   getProductById: (id: string) => Product | undefined;
-  addProduct: (product: Product) => void;
-  updateProduct: (id: string, updated: Partial<Product>) => void;
-  deleteProduct: (id: string) => void;
+  addProduct: (product: Product) => Promise<{ success: boolean; message?: string }>;
+  updateProduct: (id: string, updated: Partial<Product>) => Promise<{ success: boolean; message?: string }>;
+  deleteProduct: (id: string) => Promise<{ success: boolean; message?: string }>;
   bulkDeleteProducts: (ids: string[]) => void;
   bulkUpdateStockStatus: (ids: string[], status: StockStatus) => void;
   bulkToggleFeatured: (ids: string[], isFeatured: boolean) => void;
@@ -148,10 +221,12 @@ interface CatalogContextType {
   importFullBackup: (jsonString: string) => { success: boolean; message: string };
   exportProductsCodeTypeScript: () => string;
 
-  // Server Synchronization
+  // Server & Cloud Synchronization
   serverStatus: 'online' | 'syncing' | 'offline';
   serverLastUpdated: string | null;
   syncWithServer: () => Promise<void>;
+  cloudStatus: 'connected' | 'not_configured' | 'offline';
+  isCloudConfigured: boolean;
 
   // Admin Auth
   isAdminAuthenticated: boolean;
@@ -179,10 +254,7 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
         if (saved) {
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            const existingIds = new Set(parsed.map((p: Product) => p.id));
-            const missingDefaults = INITIAL_PRODUCTS.filter((p) => !existingIds.has(p.id));
-            const merged = missingDefaults.length > 0 ? [...parsed, ...missingDefaults] : parsed;
-            return merged;
+            return parsed;
           }
         }
       }
@@ -276,9 +348,13 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
     return INITIAL_CATEGORIES;
   });
 
-  // 8. SERVER STATUS
+  // 8. SERVER & CLOUD STATUS
   const [serverStatus, setServerStatus] = useState<'online' | 'syncing' | 'offline'>('syncing');
   const [serverLastUpdated, setServerLastUpdated] = useState<string | null>(null);
+  const [cloudStatus, setCloudStatus] = useState<'connected' | 'not_configured' | 'offline'>(
+    isFirebaseConfigured() ? 'connected' : 'not_configured'
+  );
+  const isCloudConfigured = isFirebaseConfigured();
 
   // 9. ADMIN AUTH
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(() => {
@@ -313,129 +389,70 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   };
 
-  // Sync state to LocalStorage for zero-latency instant rendering and offline fallback
+  // Sync state to LocalStorage & IndexedDB for instant rendering and zero-loss persistence
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(products));
-      calculateStorage();
-    } catch (e) {
-      console.error('Failed to save products to localStorage:', e);
-    }
+    safeLocalStorageSet(STORAGE_KEY_PRODUCTS, products);
+    idbSet(STORAGE_KEY_PRODUCTS, products);
+    calculateStorage();
   }, [products]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY_INQUIRIES, JSON.stringify(inquiries));
-      calculateStorage();
-    } catch (e) {
-      console.error('Failed to save inquiries to localStorage:', e);
-    }
+    safeLocalStorageSet(STORAGE_KEY_INQUIRIES, inquiries);
+    idbSet(STORAGE_KEY_INQUIRIES, inquiries);
+    calculateStorage();
   }, [inquiries]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY_NEWS, JSON.stringify(news));
-      calculateStorage();
-    } catch (e) {
-      console.error('Failed to save news to localStorage:', e);
-    }
+    safeLocalStorageSet(STORAGE_KEY_NEWS, news);
+    idbSet(STORAGE_KEY_NEWS, news);
+    calculateStorage();
   }, [news]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY_COURSES, JSON.stringify(courses));
-      calculateStorage();
-    } catch (e) {
-      console.error('Failed to save courses to localStorage:', e);
-    }
+    safeLocalStorageSet(STORAGE_KEY_COURSES, courses);
+    idbSet(STORAGE_KEY_COURSES, courses);
+    calculateStorage();
   }, [courses]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY_DOWNLOADS, JSON.stringify(downloads));
-      calculateStorage();
-    } catch (e) {
-      console.error('Failed to save downloads to localStorage:', e);
-    }
+    safeLocalStorageSet(STORAGE_KEY_DOWNLOADS, downloads);
+    idbSet(STORAGE_KEY_DOWNLOADS, downloads);
+    calculateStorage();
   }, [downloads]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY_BRANDS, JSON.stringify(brands));
-      calculateStorage();
-    } catch (e) {
-      console.error('Failed to save brands to localStorage:', e);
-    }
+    safeLocalStorageSet(STORAGE_KEY_BRANDS, brands);
+    idbSet(STORAGE_KEY_BRANDS, brands);
+    calculateStorage();
   }, [brands]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY_CATEGORIES, JSON.stringify(categories));
-      calculateStorage();
-    } catch (e) {
-      console.error('Failed to save categories to localStorage:', e);
-    }
+    safeLocalStorageSet(STORAGE_KEY_CATEGORIES, categories);
+    idbSet(STORAGE_KEY_CATEGORIES, categories);
+    calculateStorage();
   }, [categories]);
 
-  // =========================================================================
-  // TWO-WAY LIVE SERVER SYNCHRONIZATION
-  // =========================================================================
-  const syncWithServer = useCallback(async () => {
-    setServerStatus('syncing');
-    try {
-      const res = await fetch('/api/catalog');
-      if (!res.ok) {
-        throw new Error(`Server returned HTTP ${res.status}`);
-      }
-      const data = await res.json();
-      if (!data.success) {
-        throw new Error(data.error || 'Invalid server response');
-      }
-
-      setServerStatus('online');
-      setServerLastUpdated(data.lastUpdated || null);
-
-      // Check if user has added products locally in this browser that are not yet on the server
-      const serverProductIds = new Set((data.products || []).map((p: Product) => p.id));
-      const localOnlyProducts = products.filter((p) => !serverProductIds.has(p.id));
-
-      if (localOnlyProducts.length > 0) {
-        // Automatically publish the locally created products to the server
-        console.log(`[Sync] Found ${localOnlyProducts.length} local products not on server. Uploading...`);
-        const merged = [...localOnlyProducts, ...(data.products || [])];
-        setProducts(merged);
-
-        await fetch('/api/catalog/sync', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            products: merged,
-            brands: data.brands || brands,
-            categories: data.categories || categories,
-          }),
-        });
-      } else if (Array.isArray(data.products) && data.products.length > 0) {
-        setProducts(data.products);
-      }
-
-      if (Array.isArray(data.brands) && data.brands.length > 0) setBrands(data.brands);
-      if (Array.isArray(data.categories) && data.categories.length > 0) setCategories(data.categories);
-      if (Array.isArray(data.news)) setNews(data.news);
-      if (Array.isArray(data.courses)) setCourses(data.courses);
-      if (Array.isArray(data.downloads)) setDownloads(data.downloads);
-      if (Array.isArray(data.inquiries)) setInquiries(data.inquiries);
-    } catch (err) {
-      console.warn('[Sync] Server sync offline or unreachable:', err);
-      setServerStatus('offline');
-    }
-  }, [products, brands, categories]);
-
-  // Initial sync on mount
+  // Load from IndexedDB on startup (recovers rich data if LocalStorage was cleared or exceeded)
   useEffect(() => {
     let active = true;
-    syncWithServer().catch(() => {
-      if (active) setServerStatus('offline');
-    });
+    (async () => {
+      try {
+        const idbProducts = await idbGet<Product[]>(STORAGE_KEY_PRODUCTS);
+        if (active && Array.isArray(idbProducts) && idbProducts.length > 0) {
+          setProducts((curr) => {
+            // Keep any products added in current session or from IDB
+            const currIds = new Set(curr.map((p) => p.id));
+            const extraFromIdb = idbProducts.filter((p) => !currIds.has(p.id));
+            if (extraFromIdb.length > 0) {
+              return [...extraFromIdb, ...curr];
+            }
+            return curr;
+          });
+        }
+      } catch (err) {
+        console.warn('[IDB] Startup read error:', err);
+      }
+    })();
     return () => {
       active = false;
     };
@@ -457,55 +474,306 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
   };
 
   // =========================================================================
-  // PRODUCT ACTIONS (Optimistic + Server Persisted)
+  // TWO-WAY LIVE SERVER SYNCHRONIZATION
+  // =========================================================================
+  const syncWithServer = useCallback(async () => {
+    setServerStatus('syncing');
+    try {
+      const res = await fetch('/api/catalog');
+      if (!res.ok) {
+        throw new Error(`Server returned HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      if (!data.success) {
+        throw new Error(data.error || 'Invalid server response');
+      }
+
+      setServerStatus('online');
+      setServerLastUpdated(data.lastUpdated || null);
+
+      const serverProducts: Product[] = Array.isArray(data.products) ? data.products : [];
+      const serverProductIds = new Set(serverProducts.map((p: Product) => p.id));
+
+      // Read current local state (from state, localStorage, and IndexedDB)
+      let localProducts: Product[] = [...products];
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_PRODUCTS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            const stateIds = new Set(localProducts.map((p) => p.id));
+            parsed.forEach((p: Product) => {
+              if (!stateIds.has(p.id)) localProducts.push(p);
+            });
+          }
+        }
+      } catch {}
+
+      // Find local products not yet present on server
+      const localOnlyProducts = localProducts.filter((p) => !serverProductIds.has(p.id));
+
+      if (localOnlyProducts.length > 0) {
+        // Upload locally added products to the central server so all visitors see them
+        console.log(`[Sync] Pushing ${localOnlyProducts.length} local products to central server...`);
+        const merged = [...localOnlyProducts, ...serverProducts];
+        setProducts(merged);
+        safeLocalStorageSet(STORAGE_KEY_PRODUCTS, merged);
+        idbSet(STORAGE_KEY_PRODUCTS, merged);
+
+        await fetch('/api/catalog/sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            products: merged,
+            brands: data.brands || brands,
+            categories: data.categories || categories,
+          }),
+        });
+      } else if (serverProducts.length > 0) {
+        // Server is authoritative and has all products
+        setProducts(serverProducts);
+        safeLocalStorageSet(STORAGE_KEY_PRODUCTS, serverProducts);
+        idbSet(STORAGE_KEY_PRODUCTS, serverProducts);
+      }
+
+      if (Array.isArray(data.brands) && data.brands.length > 0) {
+        setBrands(data.brands);
+        safeLocalStorageSet(STORAGE_KEY_BRANDS, data.brands);
+        idbSet(STORAGE_KEY_BRANDS, data.brands);
+      }
+      if (Array.isArray(data.categories) && data.categories.length > 0) {
+        setCategories(data.categories);
+        safeLocalStorageSet(STORAGE_KEY_CATEGORIES, data.categories);
+        idbSet(STORAGE_KEY_CATEGORIES, data.categories);
+      }
+      if (Array.isArray(data.news)) setNews(data.news);
+      if (Array.isArray(data.courses)) setCourses(data.courses);
+      if (Array.isArray(data.downloads)) setDownloads(data.downloads);
+      if (Array.isArray(data.inquiries)) setInquiries(data.inquiries);
+    } catch (err) {
+      console.warn('[Sync] Server sync offline or unreachable:', err);
+      setServerStatus('offline');
+    }
+  }, [products, brands, categories]);
+
+  // Initial sync on mount (Firestore real-time subscription or Express fallback)
+  useEffect(() => {
+    let active = true;
+
+    if (isFirebaseConfigured()) {
+      // 1. Seed initial data to cloud if collection is currently empty
+      seedCloudDatabaseIfEmpty().catch((err) => {
+        console.warn('[Firebase] Seed check warning:', err);
+      });
+
+      // 2. Real-time subscription to cloud products (instantly updates all visitors on all browsers!)
+      const unsubscribe = subscribeToCloudCatalog(
+        (cloudProducts) => {
+          if (!active) return;
+          if (Array.isArray(cloudProducts) && cloudProducts.length > 0) {
+            setProducts(cloudProducts);
+            safeLocalStorageSet(STORAGE_KEY_PRODUCTS, cloudProducts);
+            idbSet(STORAGE_KEY_PRODUCTS, cloudProducts);
+          }
+          setCloudStatus('connected');
+          setServerStatus('online');
+        },
+        (error) => {
+          console.warn('[Firebase] Real-time subscription warning:', error);
+          if (active) setCloudStatus('offline');
+        }
+      );
+
+      // 3. Sync brands & categories from Firestore if available
+      fetchCloudCatalog().then((cloudData) => {
+        if (!active || !cloudData) return;
+        if (cloudData.brands && cloudData.brands.length > 0) {
+          setBrands(cloudData.brands);
+          safeLocalStorageSet(STORAGE_KEY_BRANDS, cloudData.brands);
+          idbSet(STORAGE_KEY_BRANDS, cloudData.brands);
+        }
+        if (cloudData.categories && cloudData.categories.length > 0) {
+          setCategories(cloudData.categories);
+          safeLocalStorageSet(STORAGE_KEY_CATEGORIES, cloudData.categories);
+          idbSet(STORAGE_KEY_CATEGORIES, cloudData.categories);
+        }
+      }).catch(console.error);
+
+      return () => {
+        active = false;
+        unsubscribe();
+      };
+    } else {
+      // Fallback: Express dev server sync (/api/catalog)
+      syncWithServer().catch(() => {
+        if (active) setServerStatus('offline');
+      });
+      return () => {
+        active = false;
+      };
+    }
+  }, []);
+
+  // =========================================================================
+  // PRODUCT ACTIONS (Optimistic + Shared Cloud Database + Local Server)
   // =========================================================================
   const getProductById = (id: string): Product | undefined => {
     return products.find((p) => p.id === id);
   };
 
-  const addProduct = (product: Product) => {
-    const fullProduct = { ...product, createdAt: Date.now() };
-    setProducts((prev) => [fullProduct, ...prev]);
+  const addProduct = async (product: Product): Promise<{ success: boolean; message?: string }> => {
+    const fullProduct: Product = { ...product, createdAt: product.createdAt || Date.now() };
 
-    // Save to central server so it is immediately visible to all visitors
-    apiCall('/api/products', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(fullProduct),
+    // 1. Optimistic update in state, LocalStorage, and IndexedDB
+    setProducts((prev) => {
+      const filtered = prev.filter((p) => p.id !== fullProduct.id);
+      const next = [fullProduct, ...filtered];
+      safeLocalStorageSet(STORAGE_KEY_PRODUCTS, next);
+      idbSet(STORAGE_KEY_PRODUCTS, next);
+      return next;
     });
+
+    // 2. Persist directly to Cloud Firestore (Shared database for all visitors)
+    if (isFirebaseConfigured()) {
+      try {
+        await saveProductToCloud(fullProduct);
+        setCloudStatus('connected');
+        setServerStatus('online');
+        setServerLastUpdated(new Date().toISOString());
+        return { success: true };
+      } catch (err: any) {
+        console.error('[Firebase] Failed to save product to Firestore:', err);
+        return {
+          success: false,
+          message: 'Erreur d\'écriture sur la base partagée: ' + (err.message || 'Échec de connexion cloud'),
+        };
+      }
+    }
+
+    // 3. Fallback: Local Express server (for local dev mode)
+    try {
+      const res = await fetch('/api/products', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(fullProduct),
+      });
+
+      if (res.ok) {
+        setServerStatus('online');
+        setServerLastUpdated(new Date().toISOString());
+        return { success: true };
+      } else {
+        const errJson = await res.json().catch(() => ({}));
+        throw new Error(errJson.error || `Erreur serveur HTTP ${res.status}`);
+      }
+    } catch (err: any) {
+      console.warn('[API] Server sync delayed for addProduct:', err);
+      setServerStatus('offline');
+      return {
+        success: false,
+        message: 'Produit sauvegardé localement. Connectez Firebase dans Vercel pour synchroniser avec tous les visiteurs.',
+      };
+    }
   };
 
-  const updateProduct = (id: string, updated: Partial<Product>) => {
-    setProducts((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, ...updated } : p))
-    );
-
-    // Update on central server
-    apiCall(`/api/products/${encodeURIComponent(id)}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(updated),
+  const updateProduct = async (id: string, updated: Partial<Product>): Promise<{ success: boolean; message?: string }> => {
+    let mergedProduct: Product | undefined;
+    setProducts((prev) => {
+      const next = prev.map((p) => {
+        if (p.id === id) {
+          mergedProduct = { ...p, ...updated };
+          return mergedProduct;
+        }
+        return p;
+      });
+      safeLocalStorageSet(STORAGE_KEY_PRODUCTS, next);
+      idbSet(STORAGE_KEY_PRODUCTS, next);
+      return next;
     });
+
+    // 1. Cloud Firestore persistence
+    if (isFirebaseConfigured() && mergedProduct) {
+      try {
+        await saveProductToCloud(mergedProduct);
+        setCloudStatus('connected');
+        setServerStatus('online');
+        return { success: true };
+      } catch (err: any) {
+        console.error('[Firebase] Failed to update product in Firestore:', err);
+        return { success: false, message: 'Erreur de mise à jour sur le cloud' };
+      }
+    }
+
+    // 2. Fallback: Local Express server
+    try {
+      const res = await fetch(`/api/products/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updated),
+      });
+      if (res.ok) {
+        setServerStatus('online');
+        return { success: true };
+      }
+      throw new Error(`HTTP ${res.status}`);
+    } catch (err) {
+      console.warn('[API] Update failed on server:', err);
+      return { success: false, message: 'Mis à jour localement' };
+    }
   };
 
-  const deleteProduct = (id: string) => {
-    setProducts((prev) => prev.filter((p) => p.id !== id));
-
-    // Delete from central server
-    apiCall(`/api/products/${encodeURIComponent(id)}`, {
-      method: 'DELETE',
+  const deleteProduct = async (id: string): Promise<{ success: boolean; message?: string }> => {
+    setProducts((prev) => {
+      const next = prev.filter((p) => p.id !== id);
+      safeLocalStorageSet(STORAGE_KEY_PRODUCTS, next);
+      idbSet(STORAGE_KEY_PRODUCTS, next);
+      return next;
     });
+
+    // 1. Cloud Firestore persistence
+    if (isFirebaseConfigured()) {
+      try {
+        await deleteProductFromCloud(id);
+        setCloudStatus('connected');
+        setServerStatus('online');
+        return { success: true };
+      } catch (err: any) {
+        console.error('[Firebase] Failed to delete product in Firestore:', err);
+        return { success: false, message: 'Erreur de suppression sur le cloud' };
+      }
+    }
+
+    // 2. Fallback: Local Express server
+    try {
+      const res = await fetch(`/api/products/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      });
+      if (res.ok) {
+        setServerStatus('online');
+        return { success: true };
+      }
+      throw new Error(`HTTP ${res.status}`);
+    } catch (err) {
+      console.warn('[API] Delete failed on server:', err);
+      return { success: false, message: 'Supprimé localement' };
+    }
   };
 
   const bulkDeleteProducts = (ids: string[]) => {
     const remaining = products.filter((p) => !ids.includes(p.id));
     setProducts(remaining);
+    safeLocalStorageSet(STORAGE_KEY_PRODUCTS, remaining);
+    idbSet(STORAGE_KEY_PRODUCTS, remaining);
 
-    apiCall('/api/catalog/sync', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ products: remaining }),
-    });
+    if (isFirebaseConfigured()) {
+      ids.forEach((id) => deleteProductFromCloud(id).catch(console.error));
+    } else {
+      apiCall('/api/catalog/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ products: remaining }),
+      });
+    }
   };
 
   const bulkUpdateStockStatus = (ids: string[], status: StockStatus) => {
@@ -1111,6 +1379,8 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
         serverStatus,
         serverLastUpdated,
         syncWithServer,
+        cloudStatus,
+        isCloudConfigured,
         isAdminAuthenticated,
         loginAdmin,
         logoutAdmin,
